@@ -1,6 +1,7 @@
 from functools import wraps
 
 from django.contrib.auth.decorators import login_required
+from django.db.models import Q
 from django.shortcuts import redirect
 
 from appointments.models import Appointment
@@ -22,7 +23,9 @@ def visible_checkins(user):
     """Completed check-ins this user is allowed to see.
 
     - Students: none here (they only ever receive their own active check-in).
-    - Counselors (staff): only students they have a non-cancelled appointment with.
+    - Counselors (staff): the review queue (check-ins still pending review),
+      check-ins they reviewed themselves, and students they have a
+      non-cancelled appointment with.
     - Administrators: everything.
     """
     completed = CheckIn.objects.filter(completed_at__isnull=False)
@@ -36,7 +39,11 @@ def visible_checkins(user):
         .exclude(status=Appointment.Status.CANCELLED)
         .values("student_id")
     )
-    return completed.filter(user_id__in=student_ids)
+    return completed.filter(
+        Q(review_status=CheckIn.ReviewStatus.PENDING)
+        | Q(reviewed_by=user)
+        | Q(user_id__in=student_ids)
+    )
 
 
 def staff_required(view):
@@ -47,6 +54,19 @@ def staff_required(view):
     def wrapper(request, *args, **kwargs):
         if not request.user.is_staff:
             return redirect("student_home")
+        return view(request, *args, **kwargs)
+
+    return wrapper
+
+
+def student_only(view):
+    """Logged-in students only; staff are sent to the admin home."""
+
+    @login_required
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        if request.user.is_staff:
+            return redirect("admin_home")
         return view(request, *args, **kwargs)
 
     return wrapper

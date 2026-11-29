@@ -1,17 +1,19 @@
 import json
 
 from django.core.paginator import Paginator
-from django.http import JsonResponse
-from django.shortcuts import get_object_or_404, render
+from django.http import HttpResponseBadRequest, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
-from .permissions import staff_required, visible_checkins
+from .models import CheckIn
+from .permissions import staff_required, student_only, visible_checkins
 from .services import (
     NoQuestionsAvailable,
     SubmissionError,
     build_payload,
     get_or_create_active_checkin,
+    review_checkin,
     submit_checkin,
 )
 
@@ -68,8 +70,13 @@ def admin_checkins(request):
     queryset = visible_checkins(request.user).select_related("user").order_by(
         "-completed_at"
     )
+    status = request.GET.get("status", "")
+    if status in CheckIn.ReviewStatus.values:
+        queryset = queryset.filter(review_status=status)
+    else:
+        status = ""
     page = Paginator(queryset, 20).get_page(request.GET.get("page"))
-    return render(request, "pages/admin/checkins.html", {"page": page})
+    return render(request, "pages/admin/checkins.html", {"page": page, "status": status})
 
 
 @never_cache
@@ -84,3 +91,41 @@ def admin_checkin_detail(request, pk):
         "pages/admin/checkin_detail.html",
         {"checkin": checkin, "items": checkin.items.all()},
     )
+
+
+# ----- Student check-in history (own records only) -----
+def _own_completed_checkins(user):
+    return CheckIn.objects.filter(user=user, completed_at__isnull=False)
+
+
+@never_cache
+@student_only
+def checkin_history(request):
+    queryset = _own_completed_checkins(request.user).order_by("-completed_at")
+    page = Paginator(queryset, 10).get_page(request.GET.get("page"))
+    return render(request, "pages/students/check_in_history.html", {"page": page})
+
+
+@never_cache
+@student_only
+def checkin_history_detail(request, pk):
+    # Filtering by user makes someone else's record a 404, never a 403.
+    checkin = get_object_or_404(_own_completed_checkins(request.user), pk=pk)
+    return render(
+        request,
+        "pages/students/check_in_history_detail.html",
+        {"checkin": checkin, "items": checkin.items.all()},
+    )
+
+
+@never_cache
+@staff_required
+@require_POST
+def review_checkin_view(request, pk):
+    """Counselor/admin decides whether the student can book an appointment."""
+    checkin = get_object_or_404(visible_checkins(request.user), pk=pk)
+    try:
+        review_checkin(request.user, checkin, request.POST.get("decision"))
+    except SubmissionError:
+        return HttpResponseBadRequest("Invalid decision.")
+    return redirect("admin_checkin_detail", pk=checkin.pk)

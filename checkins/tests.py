@@ -386,6 +386,14 @@ class AccessControlTests(BaseCase):
         self.counselor = User.objects.create_user("couns", password="pw12345!", is_staff=True)
         self.other_counselor = User.objects.create_user("couns2", password="pw12345!", is_staff=True)
         self.superuser = User.objects.create_superuser("root", password="pw12345!")
+        # Both check-ins were already reviewed by someone else, so these tests
+        # check the appointment-based visibility rule (not the review queue).
+        self.reviewer = User.objects.create_user("reviewer", password="pw12345!", is_staff=True)
+        CheckIn.objects.filter(pk__in=[self.checkin.pk, self.other_checkin.pk]).update(
+            review_status=CheckIn.ReviewStatus.DECLINED,
+            reviewed_by=self.reviewer,
+            reviewed_at=timezone.now(),
+        )
 
         Appointment.objects.create(
             student=self.student,
@@ -495,3 +503,288 @@ class SeedDataTests(TestCase):
     def test_only_one_question_has_a_follow_up(self):
         with_follow_up = [q for q in Question.objects.all() if q.has_follow_up]
         self.assertEqual(len(with_follow_up), 1)
+
+
+# --------------------------------------------------------------------------
+# Appointment access: decided by the counselor's review
+# --------------------------------------------------------------------------
+from .compliance import (  # noqa: E402
+    CHECKIN_INTERVAL,
+    appointment_access_restricted,
+    get_checkin_status,
+)
+
+
+def review(checkin, status, access_days=5, reviewer=None):
+    """Set a review decision directly in the database (for tests)."""
+    now = timezone.now()
+    CheckIn.objects.filter(pk=checkin.pk).update(
+        review_status=status,
+        reviewed_by=reviewer,
+        reviewed_at=now,
+        access_until=(now + timedelta(days=access_days))
+        if status == CheckIn.ReviewStatus.APPROVED
+        else None,
+    )
+    return CheckIn.objects.get(pk=checkin.pk)
+
+
+APPROVED = CheckIn.ReviewStatus.APPROVED
+DECLINED = CheckIn.ReviewStatus.DECLINED
+
+
+class AccessStateTests(BaseCase):
+    def test_no_checkin_cannot_book_yet(self):
+        status = get_checkin_status(self.student)
+        self.assertEqual(status["state"], "none")
+        self.assertTrue(appointment_access_restricted(self.student))
+
+    def test_completed_but_unreviewed_checkin_is_under_review(self):
+        make_completed_checkin(self.student, make_questions(5), days_ago=0)
+        self.assertEqual(get_checkin_status(self.student)["state"], "under_review")
+        self.assertTrue(appointment_access_restricted(self.student))
+
+    def test_unfinished_checkin_is_ignored(self):
+        CheckIn.objects.create(user=self.student)
+        self.assertEqual(get_checkin_status(self.student)["state"], "none")
+
+    def test_approved_checkin_allows_booking(self):
+        checkin = make_completed_checkin(self.student, make_questions(5), days_ago=0)
+        review(checkin, APPROVED)
+        status = get_checkin_status(self.student)
+        self.assertEqual(status["state"], "approved")
+        self.assertFalse(appointment_access_restricted(self.student))
+        self.assertIsNotNone(status["access_until"])
+
+    def test_approval_expires_after_five_days(self):
+        checkin = make_completed_checkin(self.student, make_questions(5), days_ago=6)
+        review(checkin, APPROVED, access_days=-1)
+        status = get_checkin_status(self.student)
+        self.assertEqual(status["state"], "overdue")
+        self.assertTrue(appointment_access_restricted(self.student))
+
+    def test_deadline_is_a_timestamp_and_is_exact(self):
+        checkin = make_completed_checkin(self.student, make_questions(5), days_ago=0)
+        review(checkin, APPROVED)
+        until = get_checkin_status(self.student)["access_until"]
+        self.assertFalse(get_checkin_status(self.student, now=until - timedelta(seconds=1))["restricted"])
+        self.assertTrue(get_checkin_status(self.student, now=until + timedelta(seconds=1))["restricted"])
+
+    def test_declined_checkin_does_not_allow_booking(self):
+        checkin = make_completed_checkin(self.student, make_questions(5), days_ago=0)
+        review(checkin, DECLINED)
+        self.assertEqual(get_checkin_status(self.student)["state"], "declined")
+        self.assertTrue(appointment_access_restricted(self.student))
+
+    def test_new_checkin_needs_a_new_review(self):
+        questions = make_questions(5)
+        first = make_completed_checkin(self.student, questions, days_ago=2)
+        review(first, APPROVED)
+        make_completed_checkin(self.student, questions, days_ago=0)  # newer, unreviewed
+        self.assertEqual(get_checkin_status(self.student)["state"], "under_review")
+        self.assertTrue(appointment_access_restricted(self.student))
+
+    def test_staff_are_never_restricted(self):
+        staff = User.objects.create_user("couns", password="pw12345!", is_staff=True)
+        self.assertFalse(appointment_access_restricted(staff))
+
+    def test_interval_constant_is_five_days(self):
+        self.assertEqual(CHECKIN_INTERVAL, timedelta(days=5))
+
+
+class AppointmentPageTests(BaseCase):
+    def setUp(self):
+        super().setUp()
+        self.counselor = User.objects.create_user(
+            "couns", password="pw12345!", is_staff=True, first_name="Co"
+        )
+        self.client.force_login(self.student)
+        self.future = date.today() + timedelta(days=3)
+        self.questions = make_questions(5)
+
+    def booking_data(self):
+        return {
+            "counselor": self.counselor.pk,
+            "date": self.future.isoformat(),
+            "time": "09:00",
+            "notes": "",
+        }
+
+    def page(self):
+        return self.client.get(reverse("appointments"))
+
+    def test_no_checkin_shows_cannot_book_yet_and_no_form(self):
+        response = self.page()
+        self.assertContains(response, "You can't book an appointment yet")
+        self.assertContains(response, reverse("check_in"))
+        self.assertNotContains(response, 'id="appointment-form"')
+
+    def test_under_review_shows_message_and_no_form(self):
+        make_completed_checkin(self.student, self.questions, days_ago=0)
+        response = self.page()
+        self.assertContains(response, "Your check-in is under review")
+        self.assertNotContains(response, "Select a counselor")
+        self.assertNotContains(response, 'id="appointment-form"')
+
+    def test_booking_and_slots_are_blocked_while_under_review(self):
+        make_completed_checkin(self.student, self.questions, days_ago=0)
+        self.client.post(reverse("appointments"), self.booking_data())
+        self.assertEqual(Appointment.objects.count(), 0)
+        slots = self.client.get(
+            reverse("appointment_slots"),
+            {"counselor": self.counselor.pk, "date": self.future.isoformat()},
+        )
+        self.assertEqual(slots.status_code, 403)
+        self.assertEqual(slots.json()["slots"], [])
+
+    def test_approved_shows_deadline_and_form_and_booking_works(self):
+        checkin = make_completed_checkin(self.student, self.questions, days_ago=0)
+        review(checkin, APPROVED)
+        response = self.page()
+        self.assertContains(response, "You can book until")
+        self.assertContains(response, 'id="appointment-form"')
+        self.client.post(reverse("appointments"), self.booking_data())
+        self.assertEqual(Appointment.objects.filter(student=self.student).count(), 1)
+
+    def test_declined_shows_not_needed_and_no_form(self):
+        checkin = make_completed_checkin(self.student, self.questions, days_ago=0)
+        review(checkin, DECLINED)
+        response = self.page()
+        self.assertContains(response, "No appointment needed right now")
+        self.assertNotContains(response, 'id="appointment-form"')
+        self.client.post(reverse("appointments"), self.booking_data())
+        self.assertEqual(Appointment.objects.count(), 0)
+
+    def test_expired_approval_shows_paused_notice(self):
+        checkin = make_completed_checkin(self.student, self.questions, days_ago=7)
+        review(checkin, APPROVED, access_days=-1)
+        response = self.page()
+        self.assertContains(response, "Appointments are paused")
+        self.assertNotContains(response, 'id="appointment-form"')
+
+    def test_check_in_page_is_reachable_when_restricted(self):
+        self.assertEqual(self.client.get(reverse("check_in")).status_code, 200)
+
+    def test_restricted_student_can_still_cancel_existing_appointment(self):
+        appointment = Appointment.objects.create(
+            student=self.student, counselor=self.counselor,
+            date=self.future, time=time(10), status=Appointment.Status.PENDING,
+        )
+        self.client.post(reverse("cancel_appointment", args=[appointment.pk]))
+        appointment.refresh_from_db()
+        self.assertEqual(appointment.status, Appointment.Status.CANCELLED)
+
+    def test_thank_you_card_explains_the_review(self):
+        response = self.client.get(reverse("check_in"))
+        self.assertContains(response, "Your counselor will review your check-in")
+
+
+class ReviewActionTests(BaseCase):
+    def setUp(self):
+        super().setUp()
+        self.counselor = User.objects.create_user("couns", password="pw12345!", is_staff=True)
+        self.other_counselor = User.objects.create_user("couns2", password="pw12345!", is_staff=True)
+        self.checkin = make_completed_checkin(self.student, make_questions(5), days_ago=0)
+
+    def login(self, user):
+        client = Client()
+        client.force_login(user)
+        return client
+
+    def review_url(self, checkin=None):
+        return reverse("admin_checkin_review", args=[(checkin or self.checkin).pk])
+
+    def test_pending_checkin_is_in_every_counselors_review_queue(self):
+        for counselor in (self.counselor, self.other_counselor):
+            client = self.login(counselor)
+            listing = client.get(reverse("admin_checkins"))
+            self.assertEqual([c.pk for c in listing.context["page"]], [self.checkin.pk])
+            self.assertEqual(
+                client.get(reverse("admin_checkin_detail", args=[self.checkin.pk])).status_code, 200
+            )
+
+    def test_detail_page_has_the_review_buttons(self):
+        response = self.login(self.counselor).get(
+            reverse("admin_checkin_detail", args=[self.checkin.pk])
+        )
+        self.assertContains(response, "Allow appointment booking")
+        self.assertContains(response, "Appointment not needed right now")
+
+    def test_counselor_can_allow_booking(self):
+        response = self.login(self.counselor).post(self.review_url(), {"decision": "approve"})
+        self.assertEqual(response.status_code, 302)
+        self.checkin.refresh_from_db()
+        self.assertEqual(self.checkin.review_status, APPROVED)
+        self.assertEqual(self.checkin.reviewed_by, self.counselor)
+        self.assertIsNotNone(self.checkin.reviewed_at)
+        remaining = self.checkin.access_until - timezone.now()
+        self.assertTrue(timedelta(days=4, hours=23) < remaining <= timedelta(days=5))
+        self.assertFalse(appointment_access_restricted(self.student))
+
+    def test_counselor_can_mark_not_needed(self):
+        self.login(self.counselor).post(self.review_url(), {"decision": "decline"})
+        self.checkin.refresh_from_db()
+        self.assertEqual(self.checkin.review_status, DECLINED)
+        self.assertIsNone(self.checkin.access_until)
+        self.assertTrue(appointment_access_restricted(self.student))
+
+    def test_decision_can_be_changed_later(self):
+        client = self.login(self.counselor)
+        client.post(self.review_url(), {"decision": "decline"})
+        client.post(self.review_url(), {"decision": "approve"})
+        self.checkin.refresh_from_db()
+        self.assertEqual(self.checkin.review_status, APPROVED)
+
+    def test_superuser_can_review(self):
+        root = User.objects.create_superuser("root", password="pw12345!")
+        self.login(root).post(self.review_url(), {"decision": "approve"})
+        self.checkin.refresh_from_db()
+        self.assertEqual(self.checkin.review_status, APPROVED)
+
+    def test_review_requires_post(self):
+        self.assertEqual(self.login(self.counselor).get(self.review_url()).status_code, 405)
+
+    def test_invalid_decision_changes_nothing(self):
+        response = self.login(self.counselor).post(self.review_url(), {"decision": "maybe"})
+        self.assertEqual(response.status_code, 400)
+        self.checkin.refresh_from_db()
+        self.assertEqual(self.checkin.review_status, CheckIn.ReviewStatus.PENDING)
+
+    def test_student_cannot_review_their_own_checkin(self):
+        response = self.login(self.student).post(self.review_url(), {"decision": "approve"})
+        self.assertEqual(response.status_code, 302)
+        self.checkin.refresh_from_db()
+        self.assertEqual(self.checkin.review_status, CheckIn.ReviewStatus.PENDING)
+        self.assertTrue(appointment_access_restricted(self.student))
+
+    def test_anonymous_cannot_review(self):
+        response = Client().post(self.review_url(), {"decision": "approve"})
+        self.assertEqual(response.status_code, 302)
+        self.checkin.refresh_from_db()
+        self.assertEqual(self.checkin.review_status, CheckIn.ReviewStatus.PENDING)
+
+    def test_counselor_cannot_review_a_checkin_they_cannot_see(self):
+        # Already reviewed by another counselor, and no appointment with this one.
+        review(self.checkin, DECLINED, reviewer=self.other_counselor)
+        response = self.login(self.counselor).post(self.review_url(), {"decision": "approve"})
+        self.assertEqual(response.status_code, 404)
+        self.checkin.refresh_from_db()
+        self.assertEqual(self.checkin.review_status, DECLINED)
+
+    def test_reviewer_still_sees_their_own_review(self):
+        review(self.checkin, APPROVED, reviewer=self.counselor)
+        response = self.login(self.counselor).get(
+            reverse("admin_checkin_detail", args=[self.checkin.pk])
+        )
+        self.assertEqual(response.status_code, 200)
+
+    def test_status_filter_on_the_list(self):
+        other = make_completed_checkin(self.other_student, make_questions(5, start=50), days_ago=0)
+        review(other, APPROVED, reviewer=self.counselor)
+        client = self.login(self.counselor)
+        pending = client.get(reverse("admin_checkins"), {"status": "pending"})
+        self.assertEqual([c.pk for c in pending.context["page"]], [self.checkin.pk])
+        approved = client.get(reverse("admin_checkins"), {"status": "approved"})
+        self.assertEqual([c.pk for c in approved.context["page"]], [other.pk])
+        everything = client.get(reverse("admin_checkins"), {"status": "nonsense"})
+        self.assertEqual(len(everything.context["page"]), 2)

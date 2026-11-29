@@ -5,6 +5,7 @@ from datetime import timedelta
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
+from .compliance import CHECKIN_INTERVAL
 from .models import CheckIn, CheckInQuestion, Question
 
 QUESTIONS_PER_CHECKIN = 5
@@ -191,3 +192,32 @@ def submit_checkin(user, checkin_id, answers):
 
     CheckInQuestion.objects.bulk_update(items, ["answer", "follow_up_answer"])
     return checkin
+
+
+# --------------------------------------------------------------------------
+# Counselor / administrator review
+# --------------------------------------------------------------------------
+def review_checkin(reviewer, checkin, decision):
+    """Record whether the student may book an appointment.
+
+    decision: "approve" opens booking for CHECKIN_INTERVAL (5 days) from now,
+              "decline" means an appointment is not needed right now.
+    The reviewer and time are saved as an audit trail.
+    """
+    now = timezone.now()
+    if decision == "approve":
+        values = {
+            "review_status": CheckIn.ReviewStatus.APPROVED,
+            "access_until": now + CHECKIN_INTERVAL,
+        }
+    elif decision == "decline":
+        values = {
+            "review_status": CheckIn.ReviewStatus.DECLINED,
+            "access_until": None,
+        }
+    else:
+        raise SubmissionError("Invalid decision.", 400)
+
+    CheckIn.objects.filter(pk=checkin.pk, completed_at__isnull=False).update(
+        reviewed_by=reviewer, reviewed_at=now, **values
+    )

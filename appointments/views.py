@@ -7,12 +7,19 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
+from checkins.compliance import appointment_access_restricted, get_checkin_status
+
 from .forms import AppointmentForm, get_available_slots, get_counselors
 from .models import Appointment
 
 
 @login_required
 def appointments(request):
+    # 5-day check-in rule: enforced on the backend, not just hidden in the page.
+    restricted = appointment_access_restricted(request.user)
+    if restricted and request.method == "POST":
+        return redirect("appointments")
+
     form = AppointmentForm(request.POST or None, student=request.user)
 
     if request.method == "POST" and form.is_valid():
@@ -43,11 +50,15 @@ def appointments(request):
         "counselors": get_counselors(),
         "today": date.today().isoformat(),
         "upcoming": upcoming,
+        "checkin_restricted": restricted,
+        "checkin_status": None if request.user.is_staff else get_checkin_status(request.user),
     })
 
 
 @login_required
 def available_slots(request):
+    if appointment_access_restricted(request.user):
+        return JsonResponse({"slots": [], "error": "check_in_required"}, status=403)
     try:
         counselor = get_counselors().get(pk=request.GET.get("counselor"))
         day = datetime.strptime(request.GET.get("date", ""), "%Y-%m-%d").date()

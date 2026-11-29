@@ -39,10 +39,51 @@
     </div>
   {% endif %}
 
+  {# ---------- Check-in requirement for booking ---------- #}
+  {% if checkin_restricted %}
+    <div role="alert" class="mt-6 flex flex-col gap-4 rounded-2xl border border-amber-200 border-l-8 border-l-amber-500 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+      <div class="min-w-0">
+        {% if checkin_status.state == 'none' %}
+          <p class="font-bold text-[#1f1f5c]">You can't book an appointment yet</p>
+          <p class="mt-1 text-sm text-gray-600">
+            Please complete your mental health check-in first. Your counselor will review your
+            results before appointments open. After you complete your check-in, you can book an
+            appointment within 5 days.
+          </p>
+        {% else %}
+          <p class="font-bold text-[#1f1f5c]">Appointments are paused</p>
+          <p class="mt-1 text-sm text-gray-600">
+            Your required mental health check-in has not been completed within the 5-day period.
+            Please complete your check-in to regain access to the appointment feature.
+          </p>
+        {% endif %}
+      </div>
+      <a href="{% url 'check_in' %}"
+         class="shrink-0 rounded-xl bg-[#1f1f5c] px-6 py-3 text-center font-semibold text-white transition hover:opacity-90">
+        {% if checkin_status.state == 'none' %}Start Check-In{% else %}Go to Check-In{% endif %}
+      </a>
+    </div>
+  {% elif checkin_status %}
+    <div role="status" class="mt-6 flex flex-col gap-4 rounded-2xl border border-blue-200 border-l-8 border-l-blue-500 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+      <div class="min-w-0">
+        <p class="font-bold text-[#1f1f5c]">You can book until {{ checkin_status.due_at|date:"M d, Y g:i A" }}</p>
+        <p class="mt-1 text-sm text-gray-600">
+          A completed check-in is required every 5 days to keep access to appointments.
+          Your last check-in was on {{ checkin_status.last_completed|date:"M d, Y g:i A" }}.
+        </p>
+      </div>
+      <a href="{% url 'check_in' %}"
+         class="shrink-0 rounded-xl bg-[#1f1f5c] px-6 py-3 text-center font-semibold text-white transition hover:opacity-90">
+        Check In Now
+      </a>
+    </div>
+  {% endif %}
+
   {# ================= LAYOUT: left = steps, right = summary + upcoming ================= #}
   <div class="mt-8 grid gap-6 lg:grid-cols-3 lg:items-start">
 
     {# ================= LEFT: booking form ================= #}
+    {% if not checkin_restricted %}
     <form method="post" id="appointment-form" data-slots-url="{% url 'appointment_slots' %}"
           data-today="{{ today }}" data-date="{{ form.date.value|default:'' }}" data-time="{{ form.time.value|default:'' }}"
           class="lg:col-span-2 space-y-6">
@@ -131,11 +172,13 @@
                   class="w-full rounded-xl border-2 border-gray-200 px-4 py-3 transition focus:border-[#1f1f5c] focus:outline-none">{{ form.notes.value|default:'' }}</textarea>
       </section>
     </form>
+    {% endif %}
 
     {# ================= RIGHT: summary, then upcoming ================= #}
     <aside class="space-y-6">
 
       {# ---- Booking Summary ---- #}
+      {% if not checkin_restricted %}
       <div class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-sm">
         <h2 class="text-lg font-bold text-[#1f1f5c]">Booking Summary</h2>
 
@@ -165,6 +208,7 @@
         </button>
         <p class="mt-3 text-center text-xs text-gray-500">Your counselor will confirm your request.</p>
       </div>
+      {% endif %}
 
       {# ---- Upcoming appointments ---- #}
       {% if upcoming %}

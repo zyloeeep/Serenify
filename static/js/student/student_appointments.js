@@ -31,6 +31,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("appointment-form");
+  if (!form) return; // booking form is hidden while the 5-day check-in rule applies
   const dateInput = document.getElementById("id_date");
   const timeInput = document.getElementById("id_time");
   const bookBtn = document.getElementById("book-btn");
