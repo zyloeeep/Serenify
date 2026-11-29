@@ -1,0 +1,19 @@
+
+# Node.js
+node_modules/
+
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# Django database
+db.sqlite3
+
+# Environment variables
+.env
+.env.*
+
+# Generated files
+staticfiles/
+media/
