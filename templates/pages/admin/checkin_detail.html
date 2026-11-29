@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="max-w-4xl px-4 py-6 sm:px-8 lg:px-12 lg:py-10">
+
+  <a href="{% url 'admin_checkins' %}" class="text-sm font-semibold text-[#1f1f5c] underline">&larr; Back to check-ins</a>
+
+  <h1 class="mt-4 text-2xl font-bold text-[#1f1f5c] sm:text-3xl">
+    {{ checkin.user.get_full_name|default:checkin.user.username }}
+  </h1>
+  <p class="mt-1 text-base text-[#1f1f5c]">
+    Completed {{ checkin.completed_at|date:"M d, Y g:i A" }}
+  </p>
+  <p class="mt-2 text-sm text-gray-500">
+    These answers are confidential and are not a diagnosis. Please handle them with care.
+  </p>
+
+  <div class="mt-6 space-y-4">
+    {% for item in items %}
+    <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
+      <p class="text-sm font-semibold text-gray-500">Question {{ item.position }}</p>
+      <h2 class="mt-1 text-base font-bold text-[#1f1f5c]">{{ item.question_text }}</h2>
+      <p class="mt-3 text-[#1f1f5c]">{{ item.answer|default:"No answer" }}</p>
+
+      {% if item.follow_up_text and item.follow_up_answer %}
+      <div class="mt-4 border-t border-gray-100 pt-4">
+        <p class="text-sm font-semibold text-gray-500">Follow-up</p>
+        <p class="mt-1 text-sm font-bold text-[#1f1f5c]">{{ item.follow_up_text }}</p>
+        <p class="mt-2 text-[#1f1f5c]">{{ item.follow_up_answer }}</p>
+      </div>
+      {% endif %}
+    </section>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

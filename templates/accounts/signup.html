@@ -1,0 +1,62 @@
+{% extends "layouts/auth_base.html" %}
+
+{% block title %}Create Account{% endblock %}
+
+{% block auth_content %}
+<h2 class="mb-4 font-semibold text-2xl font-semibold text-ink md:mb-6 md:text-left md:font-sans md:text-3xl md:text-ink">Create Account</h2>
+<form method="post" action="{% url 'signup' %}" novalidate>
+  {% csrf_token %}
+
+  {% if form.non_field_errors %}
+    <p class="mb-4 text-xs text-red-600 md:mb-5">{{ form.non_field_errors }}</p>
+  {% endif %}
+
+  <div class="mb-4 md:mb-5">
+    {{ form.name }}
+    {% for error in form.name.errors %}
+      <p class="mt-1.5 text-xs text-red-600">{{ error }}</p>
+    {% endfor %}
+  </div>
+
+  <div class="mb-4 md:mb-5">
+    {{ form.student_id }}
+    {% for error in form.student_id.errors %}
+      <p class="mt-1.5 text-xs text-red-600">{{ error }}</p>
+    {% endfor %}
+  </div>
+
+  <div class="mb-4 md:mb-5">
+    {{ form.email }}
+    {% for error in form.email.errors %}
+      <p class="mt-1.5 text-xs text-red-600">{{ error }}</p>
+    {% endfor %}
+  </div>
+
+  <div class="mb-4 md:mb-5">
+    {{ form.password }}
+    {% for error in form.password.errors %}
+      <p class="mt-1.5 text-xs text-red-600">{{ error }}</p>
+    {% endfor %}
+  </div>
+
+  <div class="mb-4 md:mb-5">
+    {{ form.confirm_password }}
+    {% for error in form.confirm_password.errors %}
+      <p class="mt-1.5 text-xs text-red-600">{{ error }}</p>
+    {% endfor %}
+  </div>
+
+  <button type="submit"
+    class="h-11 w-full rounded-lg bg-[#2e3a93] font-form text-sm text-white transition hover:bg-[#232d78] md:h-10">
+    Create Account
+  </button>
+</form>
+
+<div class="mt-6 text-center md:mt-9">
+  <p class="font-form text-sm font-bold text-ink">Already Have An Account?</p>
+  <a href="{% url 'login' %}"
+    class="mt-0.5 inline-block border-b border-ink font-form text-sm text-ink hover:opacity-70">
+    Log In
+  </a>
+</div>
+{% endblock %}
