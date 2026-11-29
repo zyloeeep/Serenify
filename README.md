@@ -144,7 +144,7 @@ Mental_Health_Check-In/
 ### 1. Clone the repository
 
 ```
-git clone https://github.com/<your-username>/Mental_Health_Check-In.git
+git clone https://github.com/zyloeeep/Mental_Health_Check-In.git
 cd Mental_Health_Check-In
 ```
 
@@ -157,8 +157,6 @@ python -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
 ```
-
-On macOS/Linux, use `source venv/bin/activate` instead of `venv\Scripts\activate`.
 
 ### 3. Install Tailwind and other npm packages
 
