@@ -63,7 +63,9 @@ INSTALLED_APPS = [
     "appointments",
     "checkins",
     "followups",
+    "notifications",
 ]
+
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
