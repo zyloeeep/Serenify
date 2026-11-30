@@ -5,7 +5,7 @@ from django.http import HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
-
+from django.http import Http404, HttpResponseBadRequest, JsonResponse
 from .models import CheckIn
 from .permissions import staff_required, student_only, visible_checkins
 from .services import (
@@ -16,7 +16,14 @@ from .services import (
     review_checkin,
     submit_checkin,
 )
-
+from . import analytics, scoring
+from .permissions import (
+    analytics_json_required,
+    analytics_page_required,
+    staff_required,
+    student_only,
+    visible_checkins,
+)
 
 def _student_error(request):
     """JSON error for anonymous users and staff; None for a student."""
@@ -129,3 +136,42 @@ def review_checkin_view(request, pk):
     except SubmissionError:
         return HttpResponseBadRequest("Invalid decision.")
     return redirect("admin_checkin_detail", pk=checkin.pk)
+
+# ----- Counselor / administrator analytics (scoped by visible_checkins) -----
+@never_cache
+@analytics_page_required
+def results_matrix(request):
+    category = request.GET.get("category", "")
+    if category not in scoring.CATEGORIES:
+        category = ""
+    context = analytics.build_matrix(
+        request.user, category or None, request.GET.get("page")
+    )
+    return render(request, "pages/admin/results_matrix.html", context)
+
+
+@never_cache
+@analytics_page_required
+def student_results(request, student_id):
+    # 404 if this user may not see any of the student's check-ins.
+    checkins = analytics.student_checkins(request.user, student_id)
+    if not checkins:
+        raise Http404
+    return render(
+        request,
+        "pages/admin/student_results.html",
+        {"student": checkins[0].user, "rows": analytics.student_rows(checkins)},
+    )
+
+
+@never_cache
+@analytics_json_required
+def student_chart_data(request, student_id):
+    checkins = analytics.student_checkins(request.user, student_id)
+    if not checkins:
+        return JsonResponse({"error": "Not found."}, status=404)
+    try:
+        selected = int(request.GET.get("checkin", ""))
+    except ValueError:
+        selected = None
+    return JsonResponse(analytics.chart_data(checkins, selected))

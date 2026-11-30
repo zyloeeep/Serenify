@@ -10,6 +10,10 @@
   </p>
 
   <div class="mt-6 flex flex-wrap gap-2 text-sm font-semibold">
+    <a href="{% url 'results_matrix' %}"
+    class="mt-4 inline-block rounded-xl bg-[#1f1f5c] px-6 py-3 text-sm font-semibold text-white transition hover:opacity-90">
+    Open results matrix
+    </a>
     <a href="{% url 'admin_checkins' %}"
        class="rounded-full border px-4 py-2 {% if not status %}border-[#1f1f5c] bg-[#1f1f5c] text-white{% else %}border-gray-200 bg-white text-[#1f1f5c]{% endif %}">All</a>
     <a href="?status=pending"

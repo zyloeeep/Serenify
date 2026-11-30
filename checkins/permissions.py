@@ -7,6 +7,8 @@ from django.shortcuts import redirect
 from appointments.models import Appointment
 
 from .models import CheckIn
+from django.core.exceptions import PermissionDenied
+from django.http import JsonResponse
 
 
 def can_view_all_checkins(user):
@@ -67,6 +69,36 @@ def student_only(view):
     def wrapper(request, *args, **kwargs):
         if request.user.is_staff:
             return redirect("admin_home")
+        return view(request, *args, **kwargs)
+
+    return wrapper
+
+def _is_active_staff(user):
+    return bool(user.is_authenticated and user.is_active and user.is_staff)
+
+
+def analytics_page_required(view):
+    """Counselors/admins only. Anonymous -> login page, students -> 403."""
+
+    @login_required
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        if not _is_active_staff(request.user):
+            raise PermissionDenied
+        return view(request, *args, **kwargs)
+
+    return wrapper
+
+
+def analytics_json_required(view):
+    """Same rule for JSON endpoints: 401 anonymous, 403 students."""
+
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return JsonResponse({"error": "Please log in again."}, status=401)
+        if not _is_active_staff(request.user):
+            return JsonResponse({"error": "Not allowed."}, status=403)
         return view(request, *args, **kwargs)
 
     return wrapper

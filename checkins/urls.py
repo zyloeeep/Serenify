@@ -13,4 +13,7 @@ urlpatterns = [
     path("admin-panel/check-ins/", views.admin_checkins, name="admin_checkins"),
     path("admin-panel/check-ins/<int:pk>/", views.admin_checkin_detail, name="admin_checkin_detail"),
     path("admin-panel/check-ins/<int:pk>/review/", views.review_checkin_view, name="admin_checkin_review"),
+    path("admin-panel/results/", views.results_matrix, name="results_matrix"),
+    path("admin-panel/results/<int:student_id>/", views.student_results, name="student_results"),
+    path("admin-panel/results/<int:student_id>/charts.json", views.student_chart_data, name="student_chart_data"),
 ]

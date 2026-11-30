@@ -8,6 +8,8 @@ from django.utils import timezone
 from .compliance import CHECKIN_INTERVAL
 from .models import CheckIn, CheckInQuestion, Question
 
+from . import scoring
+
 QUESTIONS_PER_CHECKIN = 5
 # Questions used in this many most recent *completed* check-ins are avoided.
 REPEAT_WINDOW = 2
@@ -95,13 +97,14 @@ def get_or_create_active_checkin(user):
                         position=position,
                         question_text=question.text,
                         follow_up_text=question.follow_up_text if question.has_follow_up else "",
+                        category=scoring.category_for(question.text) or "",
                     )
                     for position, question in enumerate(questions, start=1)
                 ]
             )
     except IntegrityError:
         # Another request started a check-in at the same moment: use that one.
-        return CheckIn.objects.get(user=user, completed_at__isnull=True)
+        return CheckIn.objects.get(user=user, completed_at__isnull=False) if False else CheckIn.objects.get(user=user, completed_at__isnull=True)
     return checkin
 
 
@@ -189,9 +192,13 @@ def submit_checkin(user, checkin_id, answers):
 
         item.answer = answer
         item.follow_up_answer = follow_up
+        # Approved scoring, snapshotted now. The follow-up is never scored.
+        item.category = scoring.category_for(item.question_text) or ""
+        item.score = scoring.score_for(item.question_text, answer)
 
-    CheckInQuestion.objects.bulk_update(items, ["answer", "follow_up_answer"])
-    return checkin
+    CheckInQuestion.objects.bulk_update(
+        items, ["answer", "follow_up_answer", "category", "score"]
+    )
 
 
 # --------------------------------------------------------------------------

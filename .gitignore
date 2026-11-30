@@ -1,18 +1,21 @@
-
-# Node.js
-node_modules/
-
 # Python
-venv/
 __pycache__/
-*.pyc
+*.py[cod]
 
-# Django database
+# Local database
 db.sqlite3
+db.sqlite3-journal
 
-# Environment variables
+# Environment
 .env
 .env.*
+
+# Virtual environments
+venv/
+.venv/
+
+# Node
+node_modules/
 
 # Generated files
 staticfiles/

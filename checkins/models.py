@@ -107,6 +107,8 @@ class CheckInQuestion(models.Model):
 
     answer = models.CharField(max_length=300, blank=True)
     follow_up_answer = models.CharField(max_length=300, blank=True)
+    category = models.CharField(max_length=30, blank=True)
+    score = models.PositiveSmallIntegerField(null=True, blank=True)
 
     class Meta:
         ordering = ["position"]
