@@ -788,3 +788,78 @@ class ReviewActionTests(BaseCase):
         self.assertEqual([c.pk for c in approved.context["page"]], [other.pk])
         everything = client.get(reverse("admin_checkins"), {"status": "nonsense"})
         self.assertEqual(len(everything.context["page"]), 2)
+
+
+# --------------------------------------------------------------------------
+# Student check-in history
+# --------------------------------------------------------------------------
+class StudentHistoryTests(BaseCase):
+    def setUp(self):
+        super().setUp()
+        questions = make_questions(5)
+        self.mine = make_completed_checkin(self.student, questions, days_ago=2)
+        self.older = make_completed_checkin(self.student, questions, days_ago=9)
+        self.theirs = make_completed_checkin(self.other_student, questions, days_ago=1)
+        self.client.force_login(self.student)
+
+    def test_lists_only_my_completed_checkins_newest_first(self):
+        response = self.client.get(reverse("checkin_history"))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            [c.pk for c in response.context["page"]], [self.mine.pk, self.older.pk]
+        )
+
+    def test_unfinished_checkin_is_not_listed(self):
+        unfinished = CheckIn.objects.create(user=self.student)
+        ids = [c.pk for c in self.client.get(reverse("checkin_history")).context["page"]]
+        self.assertNotIn(unfinished.pk, ids)
+
+    def test_detail_shows_questions_answers_and_follow_up(self):
+        item = self.mine.items.first()
+        item.answer = "B"
+        item.follow_up_text = "Would you like to share?"
+        item.follow_up_answer = "Family problems"
+        item.save()
+        response = self.client.get(reverse("checkin_history_detail", args=[self.mine.pk]))
+        self.assertContains(response, item.question_text)
+        self.assertContains(response, "Family problems")
+        self.assertEqual(response.context["items"].count(), 5)
+
+    def test_cannot_open_another_students_record(self):
+        response = self.client.get(reverse("checkin_history_detail", args=[self.theirs.pk]))
+        self.assertEqual(response.status_code, 404)
+
+    def test_cannot_open_an_unfinished_checkin(self):
+        unfinished = CheckIn.objects.create(user=self.student)
+        response = self.client.get(reverse("checkin_history_detail", args=[unfinished.pk]))
+        self.assertEqual(response.status_code, 404)
+
+    def test_anonymous_is_sent_to_login(self):
+        anonymous = Client()
+        for url in (
+            reverse("checkin_history"),
+            reverse("checkin_history_detail", args=[self.mine.pk]),
+        ):
+            self.assertEqual(anonymous.get(url).status_code, 302)
+
+    def test_staff_are_redirected_away(self):
+        staff = User.objects.create_user("couns", password="pw12345!", is_staff=True)
+        client = Client()
+        client.force_login(staff)
+        response = client.get(reverse("checkin_history"))
+        self.assertRedirects(response, reverse("admin_home"), fetch_redirect_response=False)
+
+    def test_history_link_is_in_student_sidebar(self):
+        response = self.client.get(reverse("checkin_history"))
+        self.assertContains(response, reverse("checkin_history"))
+
+    def test_empty_history_message(self):
+        newcomer = User.objects.create_user("student3", password="pw12345!")
+        client = Client()
+        client.force_login(newcomer)
+        response = client.get(reverse("checkin_history"))
+        self.assertContains(response, "You have no completed check-ins yet.")
+
+    def test_responses_are_not_cacheable(self):
+        response = self.client.get(reverse("checkin_history"))
+        self.assertIn("no-store", response["Cache-Control"])

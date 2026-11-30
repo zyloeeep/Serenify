@@ -6,16 +6,28 @@
 
   <h1 class="text-2xl font-bold text-[#1f1f5c] sm:text-3xl">Check-ins</h1>
   <p class="mt-1 text-base text-[#1f1f5c] sm:text-lg">
-    Completed student check-ins you are authorized to view.
+    Completed student check-ins you are authorized to view. Open one to decide whether the student can book an appointment.
   </p>
 
-  <section class="mt-8 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
+  <div class="mt-6 flex flex-wrap gap-2 text-sm font-semibold">
+    <a href="{% url 'admin_checkins' %}"
+       class="rounded-full border px-4 py-2 {% if not status %}border-[#1f1f5c] bg-[#1f1f5c] text-white{% else %}border-gray-200 bg-white text-[#1f1f5c]{% endif %}">All</a>
+    <a href="?status=pending"
+       class="rounded-full border px-4 py-2 {% if status == 'pending' %}border-[#1f1f5c] bg-[#1f1f5c] text-white{% else %}border-gray-200 bg-white text-[#1f1f5c]{% endif %}">Pending review</a>
+    <a href="?status=approved"
+       class="rounded-full border px-4 py-2 {% if status == 'approved' %}border-[#1f1f5c] bg-[#1f1f5c] text-white{% else %}border-gray-200 bg-white text-[#1f1f5c]{% endif %}">Appointment allowed</a>
+    <a href="?status=declined"
+       class="rounded-full border px-4 py-2 {% if status == 'declined' %}border-[#1f1f5c] bg-[#1f1f5c] text-white{% else %}border-gray-200 bg-white text-[#1f1f5c]{% endif %}">Not needed</a>
+  </div>
+
+  <section class="mt-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
     <div class="overflow-x-auto">
-      <table class="w-full min-w-[30rem] text-left text-[#1f1f5c]">
+      <table class="w-full min-w-[36rem] text-left text-[#1f1f5c]">
         <thead>
           <tr class="border-b border-gray-200 text-base">
             <th class="py-3 pr-4 font-bold">Student</th>
             <th class="py-3 pr-4 font-bold">Completed</th>
+            <th class="py-3 pr-4 font-bold">Review</th>
             <th class="py-3 pr-4 font-bold">Details</th>
           </tr>
         </thead>
@@ -25,11 +37,16 @@
             <td class="py-3 pr-4 font-medium">{{ c.user.get_full_name|default:c.user.username }}</td>
             <td class="py-3 pr-4 text-gray-600">{{ c.completed_at|date:"M d, Y g:i A" }}</td>
             <td class="py-3 pr-4">
+              <span class="rounded-full px-3 py-1 text-xs font-semibold {% if c.review_status == 'approved' %}bg-green-100 text-green-800{% elif c.review_status == 'declined' %}bg-gray-100 text-gray-700{% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                {{ c.get_review_status_display }}
+              </span>
+            </td>
+            <td class="py-3 pr-4">
               <a href="{% url 'admin_checkin_detail' c.pk %}" class="font-semibold underline">View answers</a>
             </td>
           </tr>
           {% empty %}
-          <tr><td colspan="3" class="py-8 text-center text-sm text-gray-500">No check-ins to show yet.</td></tr>
+          <tr><td colspan="4" class="py-8 text-center text-sm text-gray-500">No check-ins to show.</td></tr>
           {% endfor %}
         </tbody>
       </table>
@@ -38,11 +55,11 @@
     {% if page.has_other_pages %}
     <div class="mt-4 flex items-center justify-between text-sm text-[#1f1f5c]">
       {% if page.has_previous %}
-        <a href="?page={{ page.previous_page_number }}" class="font-semibold underline">Previous</a>
+        <a href="?{% if status %}status={{ status }}&{% endif %}page={{ page.previous_page_number }}" class="font-semibold underline">Previous</a>
       {% else %}<span></span>{% endif %}
       <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
       {% if page.has_next %}
-        <a href="?page={{ page.next_page_number }}" class="font-semibold underline">Next</a>
+        <a href="?{% if status %}status={{ status }}&{% endif %}page={{ page.next_page_number }}" class="font-semibold underline">Next</a>
       {% else %}<span></span>{% endif %}
     </div>
     {% endif %}

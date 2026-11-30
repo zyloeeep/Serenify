@@ -10,6 +10,11 @@
         <img src="{% static 'icons/sidebar/check_in.svg' %}" alt="" class="h-6 w-6 shrink-0"><span>Check In</span>
     </a>
 
+    <a href="{% url 'checkin_history' %}"
+        class="flex items-center gap-4 rounded-lg px-4 py-3 text-lg transition hover:bg-navy/10 {% if current == 'checkin_history' or current == 'checkin_history_detail' %}bg-active{% endif %}">
+        <img src="{% static 'icons/sidebar/check_in.svg' %}" alt="" class="h-6 w-6 shrink-0"><span>History</span>
+    </a>
+
     <a href="{% url 'appointments' %}"
         class="flex items-center gap-4 rounded-lg px-4 py-3 text-lg transition hover:bg-navy/10 {% if current == 'appointments' %}bg-active{% endif %}">
         <img src="{% static 'icons/sidebar/appointment.svg' %}" alt="" class="h-6 w-6 shrink-0"><span>Appointments</span>
