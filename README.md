@@ -253,3 +253,25 @@ Check your `.env` values and make sure you are using a Gmail App Password.
 |John Mark De Villa|------|
 |Franz Jowen Rances|------|
 |Cielo Seco|------|
+
+
+---
+
+## Counseling Follow-ups (Phase 3.1)
+
+Counselors and administrators manage follow-ups from **Follow-ups** in the sidebar (`/admin-panel/follow-ups/`).
+
+- A follow-up is always created by a counselor or administrator. It is never created automatically from a score.
+- Create one from the Follow-ups page, or with **Create Follow-up** on a student's results page or a check-in's detail page (the student and check-in are preselected).
+- Statuses: **Pending → Scheduled → In Progress → Completed**, and **Cancelled** from any open status. Completed and Cancelled are final. Scheduling needs a date and a time.
+- A scheduled follow-up creates a linked appointment on the existing appointments system. Students see it on their normal **Appointments** page (date, time, method, status only). If the student cancels it, the follow-up returns to Pending.
+- Private counselor notes are stored separately from the follow-up details, so editing a follow-up never overwrites them. They are never shown on any student page.
+- Every status change is recorded in the follow-up history.
+
+### Who can see what
+
+- **Administrators** (superusers, or staff with `checkins.view_all_checkins`): every follow-up.
+- **Counselors** (other staff): follow-ups assigned to them or created by them. They can create a follow-up only for a student they are authorized to handle (a check-in they can see, a non-cancelled appointment together, or an existing follow-up).
+- **Students**: no access to any follow-up page. Anonymous users are sent to the login page.
+
+Run the tests with `python manage.py test followups`.

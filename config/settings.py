@@ -62,6 +62,7 @@ INSTALLED_APPS = [
     "apps.accounts",
     "appointments",
     "checkins",
+    "followups",
 ]
 
 MIDDLEWARE = [

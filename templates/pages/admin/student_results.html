@@ -17,6 +17,11 @@
     Categories that were not asked in a check-in are left out, never counted as zero.
   </p>
 
+  <a href="{% url 'followup_create' %}?student={{ student.pk }}"
+     class="mt-4 inline-block rounded-xl bg-[#1f1f5c] px-6 py-3 text-sm font-semibold text-white transition hover:opacity-90">
+    Create Follow-up
+  </a>
+
   <div id="results-charts" data-url="{% url 'student_chart_data' student.pk %}">
 
     <section class="mt-6 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
@@ -85,6 +90,7 @@
             </td>
             <td class="py-3 pr-4">
               <a href="{% url 'admin_checkin_detail' row.checkin.pk %}" class="font-semibold underline">View answers</a>
+              <a href="{% url 'followup_create' %}?student={{ student.pk }}&amp;checkin={{ row.checkin.pk }}" class="ml-2 font-semibold underline">Create follow-up</a>
             </td>
           </tr>
           {% endfor %}

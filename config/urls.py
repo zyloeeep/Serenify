@@ -40,6 +40,7 @@ urlpatterns = [
     path("admin-panel/appointments/<int:pk>/status/", admin_required(appointment_views.admin_update_status), name="admin_appointment_status"),
 
     path("", include("checkins.urls")),
+    path("", include("followups.urls")),
     path("", include("apps.accounts.urls")),
 ]
 

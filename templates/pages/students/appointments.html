@@ -229,6 +229,9 @@
                 <div class="min-w-0">
                   <p class="truncate font-semibold text-[#1f1f5c]">{{ a.counselor.get_full_name|default:a.counselor.username }}</p>
                   <p class="text-sm text-gray-600">{{ a.date|date:"M d, Y" }} at {{ a.time|time:"g:i A" }}</p>
+                  {% if a.follow_up %}
+                    <p class="text-xs text-gray-500">Follow-up session &middot; {{ a.follow_up.get_method_display }}</p>
+                  {% endif %}
                 </div>
                 <span class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold
                              {% if a.status == 'confirmed' %}bg-green-100 text-green-800{% else %}bg-yellow-100 text-yellow-800{% endif %}">

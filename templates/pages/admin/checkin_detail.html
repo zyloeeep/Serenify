@@ -52,6 +52,11 @@
     </p>
   </section>
 
+  <a href="{% url 'followup_create' %}?student={{ checkin.user_id }}&amp;checkin={{ checkin.pk }}"
+     class="mt-6 inline-block rounded-xl border border-gray-300 px-6 py-3 text-sm font-semibold text-[#1f1f5c] transition hover:bg-gray-50">
+    Create Follow-up
+  </a>
+
   <div class="mt-6 space-y-4">
     {% for item in items %}
     <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">

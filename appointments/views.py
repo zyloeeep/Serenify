@@ -42,7 +42,7 @@ def appointments(request):
     upcoming = (
         Appointment.objects.filter(student=request.user, date__gte=date.today())
         .exclude(status=Appointment.Status.CANCELLED)
-        .select_related("counselor")
+        .select_related("counselor", "follow_up")
     )
 
     return render(request, "pages/students/appointments.html", {

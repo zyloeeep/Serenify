@@ -11,8 +11,9 @@ db.sqlite3-journal
 .env.*
 
 # Virtual environments
-venv/
-.venv/
+.env
+.env.*
+!.env.example
 
 # Node
 node_modules/

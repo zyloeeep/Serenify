@@ -1,0 +1,1 @@
+<span class="rounded-full px-3 py-1 text-xs font-semibold {% if status == 'pending' %}bg-yellow-100 text-yellow-800{% elif status == 'scheduled' %}bg-blue-100 text-blue-800{% elif status == 'in_progress' %}bg-[#1f1f5c]/10 text-[#1f1f5c]{% elif status == 'completed' %}bg-green-100 text-green-800{% else %}bg-red-100 text-red-700{% endif %}">{{ label }}</span>
