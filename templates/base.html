@@ -15,9 +15,11 @@
     {% include "components/layout/sidebar/sidebar.html" %}
 
     <main class="relative z-10 min-w-0 flex-1 px-4 pb-8 pt-16 md:px-12 md:py-10">
+      {% if user.is_authenticated %}{% include "components/layout/topbar.html" %}{% endif %}
       {% block content %}{% endblock %}
     </main>
   </div>
   <script src="{% static 'js/sidebar.js' %}"></script>
+  {% if user.is_authenticated %}<script src="{% static 'js/notifications.js' %}" defer></script>{% endif %}
 </body>
 </html>

@@ -8,11 +8,12 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from checkins.compliance import appointment_access_restricted, get_checkin_status
+from notifications import triggers as notification_triggers
 
 from .forms import AppointmentForm, get_available_slots, get_counselors
 from .models import Appointment
 
-
+ 
 @login_required
 def appointments(request):
     # 5-day check-in rule: enforced on the backend, not just hidden in the page.
@@ -25,7 +26,7 @@ def appointments(request):
     if request.method == "POST" and form.is_valid():
         try:
             with transaction.atomic():
-                Appointment.objects.create(
+                appointment = Appointment.objects.create(
                     student=request.user,
                     counselor=form.cleaned_data["counselor"],
                     date=form.cleaned_data["date"],
@@ -36,6 +37,7 @@ def appointments(request):
         except IntegrityError:
             form.add_error(None, "Sorry, that slot was just taken. Please pick another.")
         else:
+            notification_triggers.appointment_requested(appointment)
             messages.success(request, "Appointment booked! Status: Pending.")
             return redirect("appointments")
 
@@ -82,6 +84,7 @@ def cancel_appointment(request, pk):
     else:
         appointment.status = Appointment.Status.CANCELLED
         appointment.save(update_fields=["status"])
+        notification_triggers.appointment_cancelled_by_student(appointment)
         messages.success(request, "Your appointment has been cancelled.")
 
     return redirect("appointments")
@@ -132,6 +135,11 @@ def admin_update_status(request, pk):
     if action and appointment.status in action[0]:
         appointment.status = action[1]
         appointment.save(update_fields=["status"])
+        action_name = request.POST.get("action")
+        if action_name == "confirm":
+            notification_triggers.appointment_confirmed(appointment)
+        elif action_name == "cancel":
+            notification_triggers.appointment_cancelled(appointment)
         messages.success(request, action[2])
     else:
         messages.error(request, "That action isn't allowed for this appointment.")

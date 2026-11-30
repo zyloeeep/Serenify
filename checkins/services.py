@@ -5,6 +5,8 @@ from datetime import timedelta
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
+from notifications import triggers as notification_triggers
+
 from .compliance import CHECKIN_INTERVAL
 from .models import CheckIn, CheckInQuestion, Question
 
@@ -199,6 +201,9 @@ def submit_checkin(user, checkin_id, answers):
     CheckInQuestion.objects.bulk_update(
         items, ["answer", "follow_up_answer", "category", "score"]
     )
+
+    # Phase 4: tell the related counselors (sent only after this commits).
+    notification_triggers.checkin_submitted(checkin)
 
 
 # --------------------------------------------------------------------------

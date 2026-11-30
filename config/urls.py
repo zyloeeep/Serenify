@@ -42,6 +42,7 @@ urlpatterns = [
     path("", include("checkins.urls")),
     path("", include("followups.urls")),
     path("", include("apps.accounts.urls")),
+    path("", include("notifications.urls")),
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

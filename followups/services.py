@@ -18,6 +18,7 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from appointments.models import Appointment
+from notifications import triggers as notification_triggers
 
 from .models import OPEN_STATUSES, FollowUp, FollowUpNote, FollowUpStatusChange
 
@@ -175,6 +176,10 @@ def change_status(follow_up, new_status, user=None, note=""):
             .get(pk=follow_up.pk)
         )
         _apply_transition(locked, str(new_status), user, note)
+        if str(new_status) == S.SCHEDULED.value:
+            notification_triggers.followup_scheduled(locked)
+        elif str(new_status) == S.CANCELLED.value:
+            notification_triggers.followup_cancelled(locked)
     return locked
 
 
@@ -231,6 +236,8 @@ def create_follow_up(
             _ensure_appointment(follow_up)
         if initial_note:
             add_note(follow_up, created_by, initial_note)
+        # One notification: "scheduled" if it starts scheduled, else "created".
+        notification_triggers.followup_created(follow_up)
     return follow_up
 
 
@@ -250,6 +257,13 @@ def update_follow_up(
                 "Completed or cancelled follow-ups can no longer be edited."
             )
 
+        before = (
+            locked.status,
+            locked.follow_up_date,
+            locked.follow_up_time,
+            locked.method,
+        )
+
         locked.reason = reason
         locked.related_checkin = related_checkin
         locked.follow_up_date = date
@@ -264,6 +278,18 @@ def update_follow_up(
             _apply_transition(locked, S.SCHEDULED.value, user, "Date and time set.")
         elif locked.status in (S.SCHEDULED, S.IN_PROGRESS):
             _ensure_appointment(locked)
+
+        # Notify the student only when something that affects them changed.
+        if before[0] == S.PENDING and locked.status == S.SCHEDULED:
+            notification_triggers.followup_scheduled(locked)
+        elif (
+            locked.status in (S.SCHEDULED, S.IN_PROGRESS)
+            and locked.follow_up_date
+            and locked.follow_up_time
+            and before[1:]
+            != (locked.follow_up_date, locked.follow_up_time, locked.method)
+        ):
+            notification_triggers.followup_rescheduled(locked)
     return locked
 
 

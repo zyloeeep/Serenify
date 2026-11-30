@@ -14,7 +14,9 @@ from . import analytics, scoring
 from .models import CheckIn, CheckInQuestion, Question
 from .services import get_or_create_active_checkin, submit_checkin
 
-Q_MOOD1 = "How have you been feeling lately?"                                   # Mood
+from .services import get_or_create_active_checkin, submit_checkin
+
+Q_MOOD1 = "How have you been feeling lately?"   # Mood
 Q_MOOD2 = "How would you describe your overall well-being this week?"           # Mood
 Q_SLEEP = "How well have you been sleeping lately?"                              # Energy & Sleep
 Q_FOCUS = "How motivated have you felt to do your usual activities?"            # Focus
@@ -126,6 +128,9 @@ class SnapshotTests(TestCase):
         texts = [Q_MOOD1, Q_MOOD2, Q_SLEEP, Q_FOCUS, Q_APPETITE]
         for text in texts:
             ensure_question(text)
+        # Only these 5 may be picked, whatever the migrations seeded.
+        Question.objects.exclude(text__in=texts).update(is_active=False)
+        Question.objects.filter(text__in=texts).update(is_active=True)
         checkin = get_or_create_active_checkin(student)
         answers = [
             {"question_id": i.question_id, "answer": i.question.options[0]}
@@ -134,7 +139,8 @@ class SnapshotTests(TestCase):
         submit_checkin(student, checkin.pk, answers)
 
         items = list(CheckInQuestion.objects.filter(checkin=checkin))
-        self.assertTrue(all(i.score == 5 and i.category for i in items))
+        bad = [(i.question_text, i.score, i.category) for i in items if not (i.score == 5 and i.category)]
+        self.assertEqual(bad, [])
 
         # Edit the question bank afterwards: history must not move.
         for question in Question.objects.all():
