@@ -19,7 +19,7 @@ from django.urls import path, include
 from django.views.generic import TemplateView
 from django.contrib.auth.decorators import login_required
 from apps.core.decorators import admin_required, student_required
-from apps.accounts.views import student_home, check_in, resources, admin_users
+from apps.accounts.views import student_home, check_in, resources, admin_users, admin_student_profile
 from django.conf import settings
 from django.conf.urls.static import static
 from appointments import views as appointment_views
@@ -36,6 +36,7 @@ urlpatterns = [
     # ----- Admin -----
     path("admin-panel/", admin_required(appointment_views.admin_home), name="admin_home"),
     path("admin-panel/users/", admin_required(admin_users), name="admin_users"),
+    path("admin-panel/users/<int:student_id>/", admin_required(admin_student_profile), name="admin_student_profile"),
     path("admin-panel/appointments/", admin_required(appointment_views.admin_appointments), name="admin_appointments"),
     path("admin-panel/appointments/<int:pk>/status/", admin_required(appointment_views.admin_update_status), name="admin_appointment_status"),
 

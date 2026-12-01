@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ student.get_full_name|default:student.username }} · Student Profile · Serenify{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl px-4 py-6 sm:px-8 lg:px-12 lg:py-10">
+
+  <a href="{% url 'admin_users' %}" class="text-sm font-semibold text-[#1f1f5c] underline">&larr; Back to Student Directory</a>
+
+  <h1 class="mt-4 text-2xl font-bold text-[#1f1f5c] sm:text-3xl">
+    {{ student.get_full_name|default:student.username }}
+  </h1>
+  <p class="mt-1 text-base text-[#1f1f5c] sm:text-lg">Student profile</p>
+
+  {# ---------- Profile information ---------- #}
+  <section class="mt-6 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
+    <h2 class="text-lg font-bold text-[#1f1f5c]">Profile information</h2>
+    <dl class="mt-4 grid gap-x-8 gap-y-4 text-[#1f1f5c] sm:grid-cols-2">
+      <div>
+        <dt class="text-sm text-gray-500">Full name</dt>
+        <dd class="font-medium">{{ student.get_full_name|default:"-" }}</dd>
+      </div>
+      <div>
+        <dt class="text-sm text-gray-500">Student ID</dt>
+        <dd class="font-medium">{{ student.username }}</dd>
+      </div>
+      <div>
+        <dt class="text-sm text-gray-500">Email</dt>
+        <dd class="font-medium break-all">{{ student.email|default:"-" }}</dd>
+      </div>
+      <div>
+        <dt class="text-sm text-gray-500">Account status</dt>
+        <dd>
+          <span class="rounded-full px-3 py-1 text-xs font-semibold {% if student.is_active %}bg-green-100 text-green-800{% else %}bg-gray-100 text-gray-700{% endif %}">
+            {% if student.is_active %}Active{% else %}Inactive{% endif %}
+          </span>
+        </dd>
+      </div>
+      <div>
+        <dt class="text-sm text-gray-500">Role</dt>
+        <dd class="font-medium">Student</dd>
+      </div>
+    </dl>
+  </section>
+
+  {# ---------- Existing student records ---------- #}
+  <h2 class="mt-8 text-xl font-bold text-[#1f1f5c]">Student records</h2>
+  <div class="mt-3 grid gap-4 sm:grid-cols-2">
+
+    <a href="{% url 'admin_checkins' %}?student={{ student.pk }}"
+       class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+      <p class="font-bold text-[#1f1f5c]">Check-in history</p>
+      <p class="mt-1 text-sm text-gray-600">{{ checkin_count }} completed check-in{{ checkin_count|pluralize }} you can view</p>
+    </a>
+
+    {% if checkin_count %}
+    <a href="{% url 'student_results' student.pk %}"
+       class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+      <p class="font-bold text-[#1f1f5c]">Wellbeing results and charts</p>
+      <p class="mt-1 text-sm text-gray-600">Scores and trends across check-ins</p>
+    </a>
+    {% else %}
+    <div class="rounded-2xl border border-dashed border-gray-300 bg-white p-5">
+      <p class="font-bold text-[#1f1f5c]">Wellbeing results and charts</p>
+      <p class="mt-1 text-sm text-gray-500">No check-in results available to show yet.</p>
+    </div>
+    {% endif %}
+
+    <a href="{% url 'admin_appointments' %}?student={{ student.pk }}"
+       class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+      <p class="font-bold text-[#1f1f5c]">Appointments</p>
+      <p class="mt-1 text-sm text-gray-600">{{ appointment_count }} appointment{{ appointment_count|pluralize }}</p>
+    </a>
+
+    <a href="{% url 'followup_list' %}?student={{ student.pk }}"
+       class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+      <p class="font-bold text-[#1f1f5c]">Follow-ups</p>
+      <p class="mt-1 text-sm text-gray-600">{{ followup_count }} follow-up{{ followup_count|pluralize }}</p>
+    </a>
+  </div>
+</div>
+{% endblock %}

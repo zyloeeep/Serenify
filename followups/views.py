@@ -7,10 +7,11 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
+from apps.accounts.permissions import get_student_filter
 from checkins.permissions import visible_checkins
 
 from .forms import FollowUpCreateForm, FollowUpEditForm, NoteForm
-from .models import FollowUp
+from .models import OPEN_STATUSES, FollowUp
 from .permissions import (
     authorized_students,
     counselor_required,
@@ -30,6 +31,7 @@ from .services import (
 
 User = get_user_model()
 PAGE_SIZE = 20
+ACTIVE_FILTER = "active"  # ?status=active -> every open status
 
 # Buttons on the details page: target status -> (label, needs confirmation text)
 STATUS_ACTIONS = {
@@ -70,19 +72,30 @@ def _display_name(user):
 def followup_list(request):
     base = visible_followups(request.user)
 
+    # Optional ?student=<id>; 404 for a student this user may not access.
+    student_filter = get_student_filter(request)
+    if student_filter:
+        base = base.filter(student=student_filter)
+
     # Counts for the status tabs ignore the search box on purpose.
     counts = {row["status"]: row["n"] for row in base.values("status").annotate(n=Count("id"))}
-    tabs = [("", "All", sum(counts.values()))] + [
-        (value, label, counts.get(value, 0)) for value, label in FollowUp.Status.choices
-    ]
+    open_values = [s.value for s in OPEN_STATUSES]
+    tabs = (
+        [("", "All", sum(counts.values()))]
+        # "Active" = the open statuses; this is the number the dashboard card shows.
+        + [(ACTIVE_FILTER, "Active", sum(counts.get(v, 0) for v in open_values))]
+        + [(value, label, counts.get(value, 0)) for value, label in FollowUp.Status.choices]
+    )
 
     status = request.GET.get("status", "")
-    if status not in FollowUp.Status.values:
+    if status not in FollowUp.Status.values and status != ACTIVE_FILTER:
         status = ""
     query = request.GET.get("q", "").strip()[:100]
 
     queryset = base.select_related("student", "counselor", "appointment")
-    if status:
+    if status == ACTIVE_FILTER:
+        queryset = queryset.filter(status__in=open_values)
+    elif status:
         queryset = queryset.filter(status=status)
     if query:
         queryset = queryset.annotate(
@@ -105,6 +118,8 @@ def followup_list(request):
         "status": status,
         "query": query,
         "total": sum(counts.values()),
+        "student_filter": student_filter,
+        "student_param": f"&student={student_filter.pk}" if student_filter else "",
     })
 
 

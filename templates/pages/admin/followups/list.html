@@ -21,9 +21,17 @@
 
   {% include "pages/admin/followups/_alerts.html" %}
 
+  {% if student_filter %}
+  <p class="mt-6 rounded-xl bg-[#1f1f5c]/10 px-4 py-3 text-sm text-[#1f1f5c]">
+    Showing follow-ups for <strong>{{ student_filter.get_full_name|default:student_filter.username }}</strong>.
+    <a href="{% url 'followup_list' %}" class="font-semibold underline">Clear filter</a>
+  </p>
+  {% endif %}
+
   {# ---------- Search ---------- #}
   <form method="get" role="search" class="mt-6 flex flex-wrap gap-3">
     {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+    {% if student_filter %}<input type="hidden" name="student" value="{{ student_filter.pk }}">{% endif %}
     <label for="followup-search" class="sr-only">Search by student name</label>
     <input type="search" id="followup-search" name="q" value="{{ query }}" maxlength="100"
            placeholder="Search by student name or ID"
@@ -33,7 +41,7 @@
       Search
     </button>
     {% if query %}
-    <a href="?{% if status %}status={{ status }}{% endif %}"
+    <a href="?{% if status %}status={{ status }}{% endif %}{{ student_param }}"
        class="rounded-xl border border-gray-300 px-6 py-3 font-semibold text-[#1f1f5c] transition hover:bg-gray-50">
       Clear
     </a>
@@ -43,7 +51,7 @@
   {# ---------- Status filters ---------- #}
   <div class="mt-4 flex flex-wrap gap-3">
     {% for value, label, count in tabs %}
-    <a href="?{% if value %}status={{ value }}{% endif %}{% if query %}{% if value %}&{% endif %}q={{ query|urlencode }}{% endif %}"
+    <a href="?{% if value %}status={{ value }}{% endif %}{% if query %}{% if value %}&{% endif %}q={{ query|urlencode }}{% endif %}{{ student_param }}"
        class="rounded-lg border-2 px-6 py-2 font-semibold transition {% if status == value %}border-[#1f1f5c] bg-white text-[#1f1f5c]{% else %}border-transparent bg-[#1f1f5c]/10 text-[#1f1f5c] hover:bg-[#1f1f5c]/20{% endif %}">
       {{ label }} <span class="ml-1 text-sm opacity-70">({{ count }})</span>
     </a>
@@ -126,11 +134,11 @@
     {% if page.has_other_pages %}
     <div class="mt-4 flex items-center justify-between text-sm text-[#1f1f5c]">
       {% if page.has_previous %}
-        <a href="?{% if status %}status={{ status }}&{% endif %}{% if query %}q={{ query|urlencode }}&{% endif %}page={{ page.previous_page_number }}" class="font-semibold underline">Previous</a>
+        <a href="?{% if status %}status={{ status }}&{% endif %}{% if query %}q={{ query|urlencode }}&{% endif %}{% if student_filter %}student={{ student_filter.pk }}&{% endif %}page={{ page.previous_page_number }}" class="font-semibold underline">Previous</a>
       {% else %}<span></span>{% endif %}
       <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
       {% if page.has_next %}
-        <a href="?{% if status %}status={{ status }}&{% endif %}{% if query %}q={{ query|urlencode }}&{% endif %}page={{ page.next_page_number }}" class="font-semibold underline">Next</a>
+        <a href="?{% if status %}status={{ status }}&{% endif %}{% if query %}q={{ query|urlencode }}&{% endif %}{% if student_filter %}student={{ student_filter.pk }}&{% endif %}page={{ page.next_page_number }}" class="font-semibold underline">Next</a>
       {% else %}<span></span>{% endif %}
     </div>
     {% endif %}

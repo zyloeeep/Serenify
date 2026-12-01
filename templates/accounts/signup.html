@@ -1,8 +1,10 @@
 {% extends "layouts/auth_base.html" %}
+{% load static %}
 
 {% block title %}Create Account{% endblock %}
 
 {% block auth_content %}
+<link rel="stylesheet" href="{% static 'css/password_toggle.css' %}">
 <h2 class="mb-4 font-semibold text-2xl font-semibold text-ink md:mb-6 md:text-left md:font-sans md:text-3xl md:text-ink">Create Account</h2>
 <form method="post" action="{% url 'signup' %}" novalidate>
   {% csrf_token %}
@@ -33,14 +35,20 @@
   </div>
 
   <div class="mb-4 md:mb-5">
-    {{ form.password }}
+    <div class="password-field">
+      {{ form.password }}
+      {% include "components/auth/password_toggle.html" with target_id=form.password.id_for_label %}
+    </div>
     {% for error in form.password.errors %}
       <p class="mt-1.5 text-xs text-red-600">{{ error }}</p>
     {% endfor %}
   </div>
 
   <div class="mb-4 md:mb-5">
-    {{ form.confirm_password }}
+    <div class="password-field">
+      {{ form.confirm_password }}
+      {% include "components/auth/password_toggle.html" with target_id=form.confirm_password.id_for_label %}
+    </div>
     {% for error in form.confirm_password.errors %}
       <p class="mt-1.5 text-xs text-red-600">{{ error }}</p>
     {% endfor %}
@@ -59,4 +67,5 @@
     Log In
   </a>
 </div>
+<script src="{% static 'js/password_toggle.js' %}" defer></script>
 {% endblock %}

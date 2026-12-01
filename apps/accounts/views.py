@@ -1,16 +1,26 @@
 from urllib.parse import urlparse
 
 from django.contrib import messages
-from django.contrib.auth import get_user_model, login
+from django.contrib.auth import login
 from django.contrib.auth import views as auth_views
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.contrib.messages.views import SuccessMessageMixin
-from django.shortcuts import redirect, render
+from django.core.paginator import Paginator
+from django.db.models import Q, Value
+from django.db.models.functions import Concat
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.views.decorators.cache import never_cache
+
+from apps.core.decorators import admin_required
+from appointments.permissions import visible_appointments
+from checkins.permissions import can_view_all_checkins, visible_checkins
+from followups.permissions import visible_followups
 
 from .forms import LoginForm, SignUpForm
 from .models import CounselorProfile, StudentProfile
+from .permissions import manageable_students
 
 
 class RoleLoginView(auth_views.LoginView):
@@ -147,11 +157,56 @@ def resources(request):
     return render(request, "pages/students/resources.html")
 
 
+DIRECTORY_PAGE_SIZE = 20
+
+
+@never_cache
+@admin_required
 def admin_users(request):
-    User = get_user_model()
-    students = (
-        User.objects.filter(is_staff=False)
-        .order_by("first_name", "last_name", "username")
-        .prefetch_related("appointments__counselor")
+    """Student Directory.
+
+    Administrators see every student; counselors see only the students they are
+    authorized for. Search runs on the real database records, inside that scope.
+    """
+    query = request.GET.get("q", "").strip()[:100]
+
+    students = manageable_students(request.user).order_by(
+        "first_name", "last_name", "username"
     )
-    return render(request, "pages/admin/users.html", {"students": students})
+    if query:
+        students = students.annotate(
+            full_name=Concat("first_name", Value(" "), "last_name")
+        ).filter(
+            Q(full_name__icontains=query)
+            | Q(first_name__icontains=query)
+            | Q(last_name__icontains=query)
+            | Q(email__icontains=query)
+            | Q(username__icontains=query)  # the Student ID is stored in username
+        )
+
+    page = Paginator(students, DIRECTORY_PAGE_SIZE).get_page(request.GET.get("page"))
+    return render(request, "pages/admin/users.html", {
+        "page": page,
+        "query": query,
+        "is_system_admin": can_view_all_checkins(request.user),
+    })
+
+
+@never_cache
+@admin_required
+def admin_student_profile(request, student_id):
+    """One student's profile page, with links to their existing records.
+
+    404 (never 403) for unknown ids, staff accounts and students outside the
+    user's scope, so the page does not reveal which accounts exist. Nothing
+    private (counselor notes, check-in answers) is shown here.
+    """
+    student = get_object_or_404(manageable_students(request.user), pk=student_id)
+
+    checkins = visible_checkins(request.user).filter(user=student)
+    return render(request, "pages/admin/student_profile.html", {
+        "student": student,
+        "checkin_count": checkins.count(),
+        "appointment_count": visible_appointments(request.user).filter(student=student).count(),
+        "followup_count": visible_followups(request.user).filter(student=student).count(),
+    })

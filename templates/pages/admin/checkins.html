@@ -9,18 +9,25 @@
     Completed student check-ins you are authorized to view. Open one to decide whether the student can book an appointment.
   </p>
 
+  {% if student_filter %}
+  <p class="mt-6 rounded-xl bg-[#1f1f5c]/10 px-4 py-3 text-sm text-[#1f1f5c]">
+    Showing check-ins for <strong>{{ student_filter.get_full_name|default:student_filter.username }}</strong>.
+    <a href="{% url 'admin_checkins' %}" class="font-semibold underline">Clear filter</a>
+  </p>
+  {% endif %}
+
   <div class="mt-6 flex flex-wrap items-center gap-2 text-sm font-semibold">
     <a href="{% url 'results_matrix' %}"
     class="inline-block rounded-xl bg-[#1f1f5c] px-6 py-3 text-sm font-semibold text-white transition hover:opacity-90">
     Open results matrix
     </a>
-    <a href="{% url 'admin_checkins' %}"
+    <a href="{% url 'admin_checkins' %}{% if student_filter %}?student={{ student_filter.pk }}{% endif %}"
        class="rounded-full border px-4 py-2 {% if not status %}border-[#1f1f5c] bg-[#1f1f5c] text-white{% else %}border-gray-200 bg-white text-[#1f1f5c]{% endif %}">All</a>
-    <a href="?status=pending"
+    <a href="?status=pending{{ student_param }}"
        class="rounded-full border px-4 py-2 {% if status == 'pending' %}border-[#1f1f5c] bg-[#1f1f5c] text-white{% else %}border-gray-200 bg-white text-[#1f1f5c]{% endif %}">Pending review</a>
-    <a href="?status=approved"
+    <a href="?status=approved{{ student_param }}"
        class="rounded-full border px-4 py-2 {% if status == 'approved' %}border-[#1f1f5c] bg-[#1f1f5c] text-white{% else %}border-gray-200 bg-white text-[#1f1f5c]{% endif %}">Appointment allowed</a>
-    <a href="?status=declined"
+    <a href="?status=declined{{ student_param }}"
        class="rounded-full border px-4 py-2 {% if status == 'declined' %}border-[#1f1f5c] bg-[#1f1f5c] text-white{% else %}border-gray-200 bg-white text-[#1f1f5c]{% endif %}">Not needed</a>
   </div>
 
@@ -59,11 +66,11 @@
     {% if page.has_other_pages %}
     <div class="mt-4 flex items-center justify-between text-sm text-[#1f1f5c]">
       {% if page.has_previous %}
-        <a href="?{% if status %}status={{ status }}&{% endif %}page={{ page.previous_page_number }}" class="font-semibold underline">Previous</a>
+        <a href="?{% if status %}status={{ status }}&{% endif %}{% if student_filter %}student={{ student_filter.pk }}&{% endif %}page={{ page.previous_page_number }}" class="font-semibold underline">Previous</a>
       {% else %}<span></span>{% endif %}
       <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
       {% if page.has_next %}
-        <a href="?{% if status %}status={{ status }}&{% endif %}page={{ page.next_page_number }}" class="font-semibold underline">Next</a>
+        <a href="?{% if status %}status={{ status }}&{% endif %}{% if student_filter %}student={{ student_filter.pk }}&{% endif %}page={{ page.next_page_number }}" class="font-semibold underline">Next</a>
       {% else %}<span></span>{% endif %}
     </div>
     {% endif %}

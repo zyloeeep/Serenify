@@ -23,21 +23,28 @@
     </div>
   {% endfor %}
 
+  {% if student_filter %}
+  <p class="mt-6 rounded-xl bg-[#1f1f5c]/10 px-4 py-3 text-sm text-[#1f1f5c]">
+    Showing appointments for <strong>{{ student_filter.get_full_name|default:student_filter.username }}</strong>.
+    <a href="{% url 'admin_appointments' %}?tab={{ tab }}" class="font-semibold underline">Clear filter</a>
+  </p>
+  {% endif %}
+
     {# ---------- Tabs ---------- #}
   <div class="mt-8 flex flex-wrap gap-3">
-    <a href="?tab=all"
+    <a href="?tab=all{{ student_param }}"
        class="rounded-lg border-2 px-6 py-2 font-semibold transition {% if tab == 'all' %}border-[#1f1f5c] bg-white text-[#1f1f5c]{% else %}border-transparent bg-[#1f1f5c]/10 text-[#1f1f5c] hover:bg-[#1f1f5c]/20{% endif %}">
       All <span class="ml-1 text-sm opacity-70">({{ counts.all }})</span>
     </a>
-    <a href="?tab=upcoming"
+    <a href="?tab=upcoming{{ student_param }}"
        class="rounded-lg border-2 px-6 py-2 font-semibold transition {% if tab == 'upcoming' %}border-[#1f1f5c] bg-white text-[#1f1f5c]{% else %}border-transparent bg-[#1f1f5c]/10 text-[#1f1f5c] hover:bg-[#1f1f5c]/20{% endif %}">
       Upcoming <span class="ml-1 text-sm opacity-70">({{ counts.upcoming }})</span>
     </a>
-    <a href="?tab=completed"
+    <a href="?tab=completed{{ student_param }}"
        class="rounded-lg border-2 px-6 py-2 font-semibold transition {% if tab == 'completed' %}border-[#1f1f5c] bg-white text-[#1f1f5c]{% else %}border-transparent bg-[#1f1f5c]/10 text-[#1f1f5c] hover:bg-[#1f1f5c]/20{% endif %}">
       Completed <span class="ml-1 text-sm opacity-70">({{ counts.completed }})</span>
     </a>
-    <a href="?tab=cancelled"
+    <a href="?tab=cancelled{{ student_param }}"
        class="rounded-lg border-2 px-6 py-2 font-semibold transition {% if tab == 'cancelled' %}border-[#1f1f5c] bg-white text-[#1f1f5c]{% else %}border-transparent bg-[#1f1f5c]/10 text-[#1f1f5c] hover:bg-[#1f1f5c]/20{% endif %}">
       Cancelled <span class="ml-1 text-sm opacity-70">({{ counts.cancelled }})</span>
     </a>
@@ -86,6 +93,7 @@
               <form method="post" action="{% url 'admin_appointment_status' a.pk %}" class="inline-flex flex-wrap justify-end gap-2">
                 {% csrf_token %}
                 <input type="hidden" name="tab" value="{{ tab }}">
+                {% if student_filter %}<input type="hidden" name="student" value="{{ student_filter.pk }}">{% endif %}
 
                 {% if a.status == 'pending' %}
                   <button type="submit" name="action" value="confirm"

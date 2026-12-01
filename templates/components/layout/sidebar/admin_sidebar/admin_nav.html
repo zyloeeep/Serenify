@@ -6,7 +6,7 @@
     </a>
 
     <a href="{% url 'admin_users' %}"
-        class="flex items-center gap-4 rounded-lg px-4 py-3 text-lg transition hover:bg-navy/10 {% if current == 'admin_users' %}bg-active{% endif %}">
+        class="flex items-center gap-4 rounded-lg px-4 py-3 text-lg transition hover:bg-navy/10 {% if current == 'admin_users' or current == 'admin_student_profile' %}bg-active{% endif %}">
         <img src="{% static 'icons/sidebar/users.svg' %}" alt="" class="h-6 w-6 shrink-0"><span>Users</span>
     </a>
 

@@ -1,17 +1,27 @@
 from datetime import date, datetime
+from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError, transaction
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from apps.accounts.permissions import get_student_filter, manageable_students
+from apps.core.decorators import admin_required
+from checkins import analytics
 from checkins.compliance import appointment_access_restricted, get_checkin_status
+from checkins.permissions import can_view_all_checkins, visible_checkins
+from followups.models import OPEN_STATUSES, FollowUpStatusChange
+from followups.permissions import visible_followups
 from notifications import triggers as notification_triggers
 
 from .forms import AppointmentForm, get_available_slots, get_counselors
 from .models import Appointment
+from .permissions import visible_appointments
 
  
 @login_required
@@ -89,8 +99,12 @@ def cancel_appointment(request, pk):
 
     return redirect("appointments")
 
-@login_required
+ADMIN_TABS = ("all", "upcoming", "completed", "cancelled")
+
+
+@admin_required
 def admin_appointments(request):
+    """Appointment management for administrators (all) and counselors (own scope)."""
     tab = request.GET.get("tab", "all")
     S = Appointment.Status
 
@@ -103,7 +117,12 @@ def admin_appointments(request):
     if tab not in tabs:
         tab = "all"
 
-    base = Appointment.objects.select_related("student", "counselor")
+    # Optional ?student=<id>; 404 for a student this user may not access.
+    student_filter = get_student_filter(request)
+
+    base = visible_appointments(request.user).select_related("student", "counselor")
+    if student_filter:
+        base = base.filter(student=student_filter)
     appointments_list = base.filter(status__in=tabs[tab])
     if tab != "upcoming":
         appointments_list = appointments_list.order_by("-date", "-time")
@@ -114,12 +133,16 @@ def admin_appointments(request):
         "appointments": appointments_list,
         "tab": tab,
         "counts": counts,
+        "student_filter": student_filter,
+        "student_param": f"&student={student_filter.pk}" if student_filter else "",
     })
 
-@login_required
+
+@admin_required
 @require_POST
 def admin_update_status(request, pk):
-    appointment = get_object_or_404(Appointment, pk=pk)
+    # 404 (not 403) for appointments this user may not manage, so existence is not leaked.
+    appointment = get_object_or_404(visible_appointments(request.user), pk=pk)
     S = Appointment.Status
 
     # action -> (allowed current statuses, new status, success message)
@@ -144,22 +167,73 @@ def admin_update_status(request, pk):
     else:
         messages.error(request, "That action isn't allowed for this appointment.")
 
-    return redirect(f"{request.path.rsplit('/', 3)[0]}/?tab={request.POST.get('tab', 'upcoming')}")
+    # Go back to the same tab (and student filter). The filter is re-checked on that GET.
+    tab = request.POST.get("tab", "upcoming")
+    params = {"tab": tab if tab in ADMIN_TABS else "upcoming"}
+    student = request.POST.get("student", "").strip()
+    if student.isdigit():
+        params["student"] = student
+    return redirect(f"{reverse('admin_appointments')}?{urlencode(params)}")
 
-@login_required
+
+UPCOMING_LIMIT = 8
+RECENT_LIMIT = 5
+
+
+@admin_required
 def admin_home(request):
-    from django.contrib.auth import get_user_model
-    User = get_user_model()
+    """Admin / counselor dashboard. Every number comes from a real query,
+    scoped with the same helpers the rest of Serenify uses."""
+    user = request.user
+    S = Appointment.Status
+    today = timezone.localdate()
 
-    recent_appointments = (
-        Appointment.objects.select_related("student", "counselor")
-        .order_by("-created_at")[:8]
+    appointments_scope = visible_appointments(user)
+    checkins_scope = visible_checkins(user)
+    followups_scope = visible_followups(user)
+
+    # ----- Statistics -----
+    stats = {
+        "total_users": manageable_students(user).count(),
+        "total_checkins": checkins_scope.count(),
+        "total_appointments": appointments_scope.count(),
+        "active_followups": followups_scope.filter(status__in=OPEN_STATUSES).count(),
+    }
+
+    # ----- Recent completed check-ins (five most recent) -----
+    recent_checkins = []
+    latest = (
+        checkins_scope.select_related("user")
+        .prefetch_related("items")
+        .order_by("-completed_at", "-id")[:RECENT_LIMIT]
+    )
+    for checkin in latest:
+        recent_checkins.append({
+            "checkin": checkin,
+            "student": checkin.user,
+            "overall": analytics.summarize(checkin.items.all())["overall"],
+        })
+
+    # ----- Upcoming appointments: pending/confirmed, today or later, soonest first -----
+    upcoming_appointments = (
+        appointments_scope.filter(
+            status__in=[S.PENDING, S.CONFIRMED], date__gte=today
+        )
+        .select_related("student", "counselor")
+        .order_by("date", "time", "id")[:UPCOMING_LIMIT]
+    )
+
+    # ----- Recent activity: follow-up status changes (no notes, no private content) -----
+    recent_activity = (
+        FollowUpStatusChange.objects.filter(follow_up__in=followups_scope)
+        .select_related("follow_up", "follow_up__student", "changed_by")
+        .order_by("-changed_at", "-id")[:RECENT_LIMIT]
     )
 
     return render(request, "pages/admin/admin_home.html", {
-        "total_users": User.objects.filter(is_staff=False).count(),
-        "total_appointments": Appointment.objects.count(),
-        "total_checkins": 0,          # TODO: connect to the check-in model
-        "recent_appointments": recent_appointments,
-        "recent_checkins": [],        # TODO: connect to the check-in model
+        **stats,
+        "recent_checkins": recent_checkins,
+        "upcoming_appointments": upcoming_appointments,
+        "recent_activity": recent_activity,
+        "is_system_admin": can_view_all_checkins(user),
     })

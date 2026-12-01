@@ -1,6 +1,8 @@
 {% extends "layouts/auth_base.html" %}
+{% load static %}
 {% block title %}Log In{% endblock %}
 {% block auth_content %}
+<link rel="stylesheet" href="{% static 'css/password_toggle.css' %}">
 <h2 class="mb-4 text-2xl font-semibold text-ink md:mb-6 md:text-3xl">Welcome</h2>
 <p class="mt-2 font-form text-sm text-ink md:mt-3">Log in to your account</p>
 {% if form.errors %}
@@ -18,12 +20,16 @@
     required
     autofocus
     class="h-12 w-full rounded-xl border border-ink px-4 font-form text-sm text-ink placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-navy md:h-14">
-  <input
-    type="password"
-    name="password"
-    placeholder="Password"
-    required
-    class="h-12 w-full rounded-xl border border-ink px-4 font-form text-sm text-ink placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-navy md:h-14">
+  <div class="password-field">
+    <input
+      type="password"
+      name="password"
+      id="login-password"
+      placeholder="Password"
+      required
+      class="h-12 w-full rounded-xl border border-ink px-4 font-form text-sm text-ink placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-navy md:h-14">
+    {% include "components/auth/password_toggle.html" with target_id="login-password" %}
+  </div>
   <button
     type="submit"
     class="h-12 w-full rounded-lg bg-navy font-form text-sm text-white transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-navy focus:ring-offset-2 md:h-10">
@@ -42,4 +48,5 @@
     Sign Up
   </a>
 </div>
+<script src="{% static 'js/password_toggle.js' %}" defer></script>
 {% endblock %}

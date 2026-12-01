@@ -6,6 +6,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 from django.http import Http404, HttpResponseBadRequest, JsonResponse
+from apps.accounts.permissions import get_student_filter
+
 from .models import CheckIn
 from .permissions import staff_required, student_only, visible_checkins
 from .services import (
@@ -77,13 +79,22 @@ def admin_checkins(request):
     queryset = visible_checkins(request.user).select_related("user").order_by(
         "-completed_at"
     )
+    # Optional ?student=<id>; 404 for a student this user may not access.
+    student_filter = get_student_filter(request)
+    if student_filter:
+        queryset = queryset.filter(user=student_filter)
     status = request.GET.get("status", "")
     if status in CheckIn.ReviewStatus.values:
         queryset = queryset.filter(review_status=status)
     else:
         status = ""
     page = Paginator(queryset, 20).get_page(request.GET.get("page"))
-    return render(request, "pages/admin/checkins.html", {"page": page, "status": status})
+    return render(request, "pages/admin/checkins.html", {
+        "page": page,
+        "status": status,
+        "student_filter": student_filter,
+        "student_param": f"&student={student_filter.pk}" if student_filter else "",
+    })
 
 
 @never_cache
