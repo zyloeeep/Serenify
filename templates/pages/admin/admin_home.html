@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static motivation_tags %}
+{% load static %}
 
 {% block content %}
 <div class="max-w-6xl px-4 py-6 sm:px-8 lg:px-12 lg:py-10">
@@ -8,8 +8,6 @@
   <p class="mt-1 text-base text-[#1f1f5c] sm:text-lg">
     {% if is_system_admin %}System-wide overview of users, check-ins, appointments, and follow-ups.{% else %}Overview of the students you are authorized to support.{% endif %}
   </p>
-
-  {% login_quote %}
 
   {# ---------- Stat cards ---------- #}
   {% with card="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:p-6" %}

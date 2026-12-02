@@ -17,10 +17,14 @@ def choose_quote_on_login(sender, request, user, **kwargs):
 
     The quote key lives in the session, so refreshing or moving around the
     dashboard never changes it; the next login picks again, avoiding the quote
-    this user saw last time whenever possible. A problem here must never
-    block a login.
+    this user saw last time whenever possible. Counselor and
+    administrator logins are skipped (student pages only). A problem here must
+    never block a login.
     """
     if request is None or not hasattr(request, "session"):
+        return
+    # Quotes are for students only; counselors/administrators never see them.
+    if user.is_staff:
         return
     try:
         state, _ = LoginQuoteState.objects.get_or_create(user=user)

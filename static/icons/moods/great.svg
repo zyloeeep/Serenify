@@ -1,7 +1,28 @@
-<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<!-- Uploaded to: SVG Repo, www.svgrepo.com, Transformed by: SVG Repo Mixer Tools -->
-<svg fill="#2D3990" width="800px" height="800px" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" stroke="#2D3990" stroke-width="1.92">
-<g id="SVGRepo_bgCarrier" stroke-width="0"/>
-<g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"/>
-<g id="SVGRepo_iconCarrier"> <g data-name="Layer 13" id="Layer_13"> <path d="M32,3A29,29,0,1,0,61,32,29,29,0,0,0,32,3Zm0,56A27,27,0,1,1,59,32,27,27,0,0,1,32,59ZM47,33H17a1,1,0,0,0-1,1c0,9.93,7.18,18,16,18s16-8.07,16-18A1,1,0,0,0,47,33ZM18,35H46a18,18,0,0,1-.67,4H18.71A18,18,0,0,1,18,35Zm8.65,13.8a6.44,6.44,0,0,1,10.62,0,12.35,12.35,0,0,1-10.62,0Zm12.35-1A8.81,8.81,0,0,0,32,44a8.81,8.81,0,0,0-7,3.81A15.56,15.56,0,0,1,19.43,41H44.57A15.56,15.56,0,0,1,39,47.81ZM36.11,26.55l5-10a.28.28,0,0,1,.07-.09.71.71,0,0,1,.28-.28.28.28,0,0,1,.09-.07s.05,0,.07,0a1.17,1.17,0,0,1,.2-.06L42,16l.18,0a1.17,1.17,0,0,1,.2.06s0,0,.07,0,.06.05.09.07a.71.71,0,0,1,.28.28.28.28,0,0,1,.07.09l5,10a1,1,0,0,1-.44,1.34A.93.93,0,0,1,47,28a1,1,0,0,1-.89-.55L42,19.24l-4.11,8.21A1,1,0,0,1,37,28a.93.93,0,0,1-.45-.11A1,1,0,0,1,36.11,26.55Zm-20,0,5-10a.28.28,0,0,1,.07-.09.71.71,0,0,1,.28-.28s.06-.06.09-.07.05,0,.07,0a1.17,1.17,0,0,1,.2-.06L22,16l.18,0a1.17,1.17,0,0,1,.2.06s.05,0,.07,0,.06.05.09.07a.71.71,0,0,1,.28.28.28.28,0,0,1,.07.09l5,10a1,1,0,0,1-.44,1.34A.93.93,0,0,1,27,28a1,1,0,0,1-.89-.55L22,19.24l-4.11,8.21A1,1,0,0,1,17,28a.93.93,0,0,1-.45-.11A1,1,0,0,1,16.11,26.55Z"/> </g> </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 0 216 200" role="img">
+<defs>
+<radialGradient id="yel_body" cx="0.34" cy="0.26" r="0.95">
+  <stop offset="0" stop-color="#fff6b8"/><stop offset="0.5" stop-color="#ffd84d"/><stop offset="1" stop-color="#f2a81d"/>
+</radialGradient>
+<linearGradient id="yel_shade" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0.55" stop-color="#f2a81d" stop-opacity="0"/><stop offset="1" stop-color="#f2a81d" stop-opacity="0.55"/>
+</linearGradient>
+<radialGradient id="yel_blush" cx="0.5" cy="0.5" r="0.5">
+  <stop offset="0" stop-color="#ff6fa3" stop-opacity="0.75"/><stop offset="1" stop-color="#ff6fa3" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="yel_heart" cx="0.35" cy="0.25" r="0.9">
+  <stop offset="0" stop-color="#ffd6c2"/><stop offset="0.5" stop-color="#ff8fa8"/><stop offset="1" stop-color="#e5506f"/>
+</radialGradient>
+<filter id="yel_soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<ellipse cx="100" cy="186" rx="64" ry="9" fill="#5b3fb0" opacity="0.22" filter="url(#yel_soft)"/>
+<path d="M100 26 C128 22 150 34 160 54 C184 60 196 84 194 110 C192 152 160 180 100 180 C40 180 8 152 6 110 C4 84 16 60 40 54 C50 34 72 22 100 26 Z" fill="url(#yel_body)"/>
+<path d="M100 26 C128 22 150 34 160 54 C184 60 196 84 194 110 C192 152 160 180 100 180 C40 180 8 152 6 110 C4 84 16 60 40 54 C50 34 72 22 100 26 Z" fill="url(#yel_shade)"/>
+<ellipse cx="62" cy="52" rx="26" ry="13" fill="#fff" opacity="0.62" transform="rotate(-28 62 52)"/>
+<circle cx="36" cy="82" r="5" fill="#fff" opacity="0.7"/>
+<ellipse cx="164" cy="150" rx="14" ry="7" fill="#fff" opacity="0.22" transform="rotate(-35 164 150)"/>
+<ellipse cx="52" cy="126" rx="17" ry="11" fill="url(#yel_blush)"/>
+<ellipse cx="148" cy="126" rx="17" ry="11" fill="url(#yel_blush)"/>
+<path d="M59 104 Q70 88 81 104" fill="none" stroke="#25285e" stroke-width="6" stroke-linecap="round"/><path d="M119 104 Q130 88 141 104" fill="none" stroke="#25285e" stroke-width="6" stroke-linecap="round"/>
+<path d="M84 122 Q100 152 116 122 Z" fill="#25285e" stroke="#25285e" stroke-width="4" stroke-linejoin="round"/><ellipse cx="100" cy="136" rx="8" ry="5" fill="#ff7fa6"/>
+<path d="M150 22 L160 6" stroke="#ffc933" stroke-width="9" stroke-linecap="round"/><path d="M172 40 L190 30" stroke="#ffc933" stroke-width="9" stroke-linecap="round"/><path d="M178 66 L198 66" stroke="#ffc933" stroke-width="9" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img">
+<defs>
+<radialGradient id="pin_body" cx="0.34" cy="0.26" r="0.95">
+  <stop offset="0" stop-color="#ffdcec"/><stop offset="0.5" stop-color="#ff9ec8"/><stop offset="1" stop-color="#e8689f"/>
+</radialGradient>
+<linearGradient id="pin_shade" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0.55" stop-color="#e8689f" stop-opacity="0"/><stop offset="1" stop-color="#e8689f" stop-opacity="0.55"/>
+</linearGradient>
+<radialGradient id="pin_blush" cx="0.5" cy="0.5" r="0.5">
+  <stop offset="0" stop-color="#ff6fa3" stop-opacity="0.75"/><stop offset="1" stop-color="#ff6fa3" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="pin_heart" cx="0.35" cy="0.25" r="0.9">
+  <stop offset="0" stop-color="#ffd6c2"/><stop offset="0.5" stop-color="#ff8fa8"/><stop offset="1" stop-color="#e5506f"/>
+</radialGradient>
+<filter id="pin_soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<ellipse cx="100" cy="186" rx="64" ry="9" fill="#5b3fb0" opacity="0.22" filter="url(#pin_soft)"/>
+<path d="M100 26 C128 22 150 34 160 54 C184 60 196 84 194 110 C192 152 160 180 100 180 C40 180 8 152 6 110 C4 84 16 60 40 54 C50 34 72 22 100 26 Z" fill="url(#pin_body)"/>
+<path d="M100 26 C128 22 150 34 160 54 C184 60 196 84 194 110 C192 152 160 180 100 180 C40 180 8 152 6 110 C4 84 16 60 40 54 C50 34 72 22 100 26 Z" fill="url(#pin_shade)"/>
+<ellipse cx="62" cy="52" rx="26" ry="13" fill="#fff" opacity="0.62" transform="rotate(-28 62 52)"/>
+<circle cx="36" cy="82" r="5" fill="#fff" opacity="0.7"/>
+<ellipse cx="164" cy="150" rx="14" ry="7" fill="#fff" opacity="0.22" transform="rotate(-35 164 150)"/>
+<ellipse cx="52" cy="126" rx="17" ry="11" fill="url(#pin_blush)"/>
+<ellipse cx="148" cy="126" rx="17" ry="11" fill="url(#pin_blush)"/>
+<path d="M57 94 L75 104 L57 114" fill="none" stroke="#25285e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M143 94 L125 104 L143 114" fill="none" stroke="#25285e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M90 126 Q95 134 100 126 Q105 134 110 126" fill="none" stroke="#25285e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(160 40) scale(0.9)" d="M0 16 C-28 -4 -16 -28 0 -12 C16 -28 28 -4 0 16Z" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round"/>
+</svg>

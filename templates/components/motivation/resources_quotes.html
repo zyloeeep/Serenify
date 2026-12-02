@@ -1,13 +1,23 @@
-{# Expects: quotes (list of text), quotes_heading, quotes_subheading, support_note #}
-{% if quotes %}
+{% load static %}
+{# Expects: quote_cards (text / tone / mascot), quotes_heading, quotes_subheading, support_note. Student pages only. #}
+{% if quote_cards %}
 <section class="mt-8" aria-label="{{ quotes_heading }}">
-  <h2 class="text-2xl font-bold text-[#1f1f5c]">{{ quotes_heading }}</h2>
-  <p class="mt-1 text-base text-[#1f1f5c]">{{ quotes_subheading }}</p>
+  <div class="sx-section-banner">
+    <img src="{% static 'images/mascots/mint-wink.svg' %}" alt="">
+    <div>
+      <h2 class="text-2xl font-bold text-[#1f1f5c]">{{ quotes_heading }}</h2>
+      <p class="mt-1 text-base text-[#1f1f5c]">{{ quotes_subheading }}</p>
+    </div>
+  </div>
 
-  <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-    {% for quote in quotes %}
-    <blockquote class="rounded-2xl border border-gray-200 p-5 shadow-sm sm:p-6" style="background-color: #eef1fb;">
-      <p class="text-base leading-relaxed text-[#1f1f5c]">{{ quote }}</p>
+  <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+    {% for card in quote_cards %}
+    <blockquote class="sx-quote-card sx-quote-card-sm sx-tone-{{ card.tone }}" style="margin:0;">
+      <div class="sx-quote-body">
+        <span class="sx-quote-mark" aria-hidden="true">&ldquo;</span>
+        <p class="sx-quote-text">{{ card.text }}</p>
+      </div>
+      <img class="sx-quote-art" src="{% static card.mascot %}" alt="">
     </blockquote>
     {% endfor %}
   </div>

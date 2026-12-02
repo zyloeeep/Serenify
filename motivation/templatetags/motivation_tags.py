@@ -18,7 +18,9 @@ def login_quote(context):
     request = context.get("request")
     if request is None or not hasattr(request, "session"):
         return {"text": ""}
-    if not getattr(request.user, "is_authenticated", False):
+    user = request.user
+    # Student pages only: never show a quote to counselors or administrators.
+    if not getattr(user, "is_authenticated", False) or user.is_staff:
         return {"text": ""}
 
     text = text_for_key(request.session.get(SESSION_KEY))

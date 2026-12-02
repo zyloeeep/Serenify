@@ -42,6 +42,10 @@ All wording lives in **one file**: `motivation/catalog.py`. Add, edit or remove 
 - **Resources page** ("Words of Encouragement"): several random messages on every open or refresh, rendered by `templates/components/motivation/resources_quotes.html`. The rest of the page is left for the main Resources content.
 - **After a check-in** ("A Message for You"): the server picks a message from the student's own saved scores (`motivation/personalization.py`) and returns it only in the submit response. Unanswered questions and the optional follow-up are never used, nothing is stored or logged, and the scoring in `checkins/scoring.py` is untouched. Messages are never a substitute for counseling; a note says so.
 
+## Student Look and Mascots
+
+Student pages (home, check-in, Resources) use glossy kawaii blob mascots and soft lavender / pink / peach / mint / yellow gradients on top of the navy (`#2e3a8f`) and ink (`#25285e`) brand colors. The mascots are SVG files in `static/icons/moods/` (the five mood buttons) and `static/images/mascots/`. All new styles are the `sx-` classes at the end of `static/src/input.css` (also present in the built `static/css/output.css`). Motivational quotes appear only on student pages, never on counselor or administrator pages.
+
 ## Check-In System
 
 ### How a check-in works

@@ -1,9 +1,20 @@
-{# Login reminder card. Used on the student and counselor/admin dashboards. #}
+{% load static %}
+{# Login reminder: featured quote card (student pages only). #}
 {% if text %}
-<section aria-label="{{ heading }}"
-  class="mt-6 rounded-2xl border border-gray-200 p-5 shadow-sm sm:p-6"
-  style="background-color: #eef1fb;">
-  <h2 class="text-lg font-bold text-[#1f1f5c]">{{ heading }}</h2>
-  <p class="mt-2 text-base leading-relaxed text-[#1f1f5c]">{{ text }}</p>
+<section class="sx-quote-card mt-6" aria-label="{{ heading }}">
+  {# decorative floating hearts / sparkles #}
+  <svg class="sx-float" style="top:10px; right:7%; width:24px;" viewBox="-20 -20 40 40" aria-hidden="true"><path d="M0 16 C-28 -4 -16 -28 0 -12 C16 -28 28 -4 0 16Z" fill="#8a6ae0" opacity="0.85"/></svg>
+  <svg class="sx-float" style="bottom:14px; left:46%; width:20px;" viewBox="-20 -20 40 40" aria-hidden="true"><path d="M0 16 C-28 -4 -16 -28 0 -12 C16 -28 28 -4 0 16Z" fill="#ff9ec8" opacity="0.9"/></svg>
+  <svg class="sx-float" style="top:16px; left:22px; width:18px; opacity:.9;" viewBox="-14 -14 28 28" aria-hidden="true"><path d="M0 -12 Q2 -2 12 0 Q2 2 0 12 Q-2 2 -12 0 Q-2 -2 0 -12Z" fill="#ffffff"/></svg>
+
+  <div class="sx-quote-body">
+    <p class="sx-quote-label">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z" fill="#2e3a8f"/></svg>
+      {{ heading }}
+    </p>
+    <span class="sx-quote-mark" aria-hidden="true">&ldquo;</span>
+    <p class="sx-quote-text">{{ text }}</p>
+  </div>
+  <img class="sx-quote-art" src="{% static 'images/mascots/lavender-heart.svg' %}" alt="">
 </section>
 {% endif %}

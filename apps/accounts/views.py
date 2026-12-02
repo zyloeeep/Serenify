@@ -18,7 +18,7 @@ from appointments.permissions import visible_appointments
 from checkins.permissions import can_view_all_checkins, visible_checkins
 from followups.permissions import visible_followups
 from motivation import catalog
-from motivation.selection import pick_resources_quotes
+from motivation.selection import decorate_quotes, pick_resources_quotes
 
 from .forms import LoginForm, SignUpForm
 from .models import CounselorProfile, StudentProfile
@@ -134,11 +134,11 @@ def profile(request):
 
 
 MOODS = [
-    {"key": "great", "label": "Great", "img": "icons/moods/great.svg", "color": "#22c55e"},
-    {"key": "good",  "label": "Good",  "img": "icons/moods/good.svg",  "color": "#84cc16"},
-    {"key": "okay",  "label": "Okay",  "img": "icons/moods/okay.svg",  "color": "#eab308"},
-    {"key": "bad",   "label": "Bad",   "img": "icons/moods/bad.svg",   "color": "#f97316"},
-    {"key": "awful", "label": "Awful", "img": "icons/moods/awful.svg", "color": "#ef4444"},
+    {"key": "great", "label": "Great", "img": "icons/moods/great.svg", "color": "#e0a100"},
+    {"key": "good",  "label": "Good",  "img": "icons/moods/good.svg",  "color": "#1fa683"},
+    {"key": "okay",  "label": "Okay",  "img": "icons/moods/okay.svg",  "color": "#7a58d6"},
+    {"key": "bad",   "label": "Bad",   "img": "icons/moods/bad.svg",   "color": "#e8704a"},
+    {"key": "awful", "label": "Awful", "img": "icons/moods/awful.svg", "color": "#d9488a"},
 ]
 
 
@@ -157,8 +157,10 @@ def appointments(request):
 
 def resources(request):
     # A fresh random set of supportive messages on every open / refresh.
+    quotes = pick_resources_quotes(RESOURCES_QUOTE_COUNT)
     return render(request, "pages/students/resources.html", {
-        "quotes": pick_resources_quotes(RESOURCES_QUOTE_COUNT),
+        "quotes": quotes,
+        "quote_cards": decorate_quotes(quotes),
         "quotes_heading": catalog.RESOURCES_HEADING,
         "quotes_subheading": catalog.RESOURCES_SUBHEADING,
         "support_note": catalog.SUPPORT_NOTE,

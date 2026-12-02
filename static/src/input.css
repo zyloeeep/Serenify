@@ -30,3 +30,209 @@
 .login-bg {
   background-image: url("../images/background.png");
 }
+/* ==========================================================================
+   Serenify student-facing look: glossy kawaii mascots + soft gradients.
+   Everything here is prefixed "sx-" and is used on STUDENT pages only
+   (home, check-in, resources). Navy (#2e3a8f) and ink (#25285e) stay the
+   main brand colors; the pastels are accents.
+   ========================================================================== */
+:root {
+  --sx-navy: #2e3a8f;
+  --sx-ink: #25285e;
+  --sx-lavender: #b9a0ff;
+  --sx-purple: #8a6ae0;
+  --sx-pink: #ff9ec8;
+  --sx-peach: #ffb890;
+  --sx-mint: #86e6c8;
+  --sx-yellow: #ffd84d;
+  --sx-font: "Nunito", "Arimo", ui-rounded, "Segoe UI", system-ui, sans-serif;
+}
+
+/* ----- Hero banner ----- */
+.sx-hero {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  overflow: hidden;
+  border-radius: 1.75rem;
+  padding: 1.5rem;
+  background: linear-gradient(120deg, #fff0d6 0%, #efe6ff 48%, #ffe3f1 100%);
+  box-shadow: 0 14px 34px -16px rgba(46, 58, 143, 0.35);
+}
+.sx-hero-text { flex: 1 1 13rem; min-width: 0; }
+.sx-hero-art { flex: 0 1 19rem; width: 100%; max-width: 19rem; height: auto; margin-inline: auto; }
+@media (min-width: 640px) { .sx-hero { padding: 1.75rem 2.25rem; } }
+
+/* ----- Panels, buttons ----- */
+.sx-panel {
+  border: 1px solid #e6defb;
+  border-radius: 1.5rem;
+  background: linear-gradient(180deg, #ffffff 0%, #faf7ff 100%);
+  box-shadow: 0 10px 28px -18px rgba(46, 58, 143, 0.45);
+}
+.sx-btn {
+  display: inline-block;
+  border-radius: 0.95rem;
+  background: linear-gradient(135deg, #2e3a8f 0%, #5b4bd1 55%, #8a6ae0 100%);
+  color: #ffffff;
+  font-weight: 700;
+  text-align: center;
+  box-shadow: 0 10px 20px -10px rgba(46, 58, 143, 0.7);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+.sx-btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
+.sx-btn:disabled { cursor: not-allowed; opacity: 0.55; transform: none; }
+.sx-btn-soft {
+  display: inline-block;
+  border-radius: 0.95rem;
+  background: linear-gradient(135deg, #e9e2ff 0%, #ffe4f1 100%);
+  color: #25285e;
+  font-weight: 700;
+  text-align: center;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+.sx-btn-soft:hover { transform: translateY(-1px); filter: brightness(0.98); }
+.sx-btn-soft:disabled { cursor: not-allowed; opacity: 0.55; transform: none; }
+
+/* ----- Mood mascots (home page) ----- */
+.sx-mood-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+.sx-mood { padding: 0.25rem; border-radius: 1.5rem; transition: background-color 0.2s ease, box-shadow 0.2s ease, translate 0.2s ease; }
+.sx-mood:hover { translate: 0 -4px; }
+.sx-mood-icon { display: block; width: 3.5rem; height: 3.5rem; }
+.sx-mood-icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 8px rgba(91, 63, 176, 0.28));
+  transition: transform 0.2s ease;
+}
+.sx-mood:hover .sx-mood-icon img { transform: scale(1.08) rotate(-3deg); }
+.sx-mood[data-selected="true"] { box-shadow: 0 0 0 3px var(--c), 0 14px 24px -14px var(--c); }
+.sx-mood[data-selected="true"] .sx-mood-icon img { animation: sx-pop 0.5s ease; }
+@keyframes sx-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.18) rotate(-4deg); }
+  100% { transform: scale(1.06); }
+}
+@media (min-width: 640px) {
+  .sx-mood-row { gap: 1rem; }
+  .sx-mood { padding: 0.5rem; }
+  .sx-mood-icon { width: 4.75rem; height: 4.75rem; }
+}
+
+/* ----- Quick action cards ----- */
+.sx-action { border: 1px solid transparent; transition: translate 0.2s ease, box-shadow 0.2s ease; }
+.sx-action:hover { translate: 0 -3px; }
+.sx-action img { filter: drop-shadow(0 6px 6px rgba(91, 63, 176, 0.2)); }
+
+/* ----- Tones (quote cards, quick actions) ----- */
+.sx-tone-lavender, .sx-quote-card.sx-tone-lavender { background: linear-gradient(135deg, #f1eaff 0%, #ddd0ff 100%); }
+.sx-tone-pink, .sx-quote-card.sx-tone-pink { background: linear-gradient(135deg, #fff0f7 0%, #ffd3e6 100%); }
+.sx-tone-mint, .sx-quote-card.sx-tone-mint { background: linear-gradient(135deg, #eafff7 0%, #c5f3e2 100%); }
+.sx-tone-peach, .sx-quote-card.sx-tone-peach { background: linear-gradient(135deg, #fff4ea 0%, #ffd9c0 100%); }
+.sx-tone-yellow, .sx-quote-card.sx-tone-yellow { background: linear-gradient(135deg, #fffbe0 0%, #ffeba3 100%); }
+
+/* ----- Quote cards (login reminder, check-in message, Resources) ----- */
+.sx-quote-card {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 1.75rem;
+  padding: 1.5rem;
+  background: linear-gradient(135deg, #f1eaff 0%, #ffe6f3 55%, #fff1dc 100%);
+  box-shadow: 0 16px 34px -18px rgba(91, 63, 176, 0.5);
+}
+.sx-quote-body { position: relative; z-index: 1; flex: 1 1 15rem; min-width: 0; }
+.sx-quote-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--sx-font);
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--sx-ink);
+}
+.sx-quote-label svg { width: 1.15rem; height: 1.15rem; }
+.sx-quote-mark {
+  display: block;
+  margin-top: 0.5rem;
+  height: 2.2rem;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 5rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--sx-lavender);
+}
+.sx-quote-text {
+  margin: 0;
+  font-family: var(--sx-font);
+  font-size: clamp(1.25rem, 2.6vw, 1.9rem);
+  font-weight: 800;
+  line-height: 1.28;
+  letter-spacing: -0.01em;
+  color: var(--sx-ink);
+}
+.sx-quote-note { margin-top: 0.85rem; font-size: 0.85rem; line-height: 1.5; color: #55557a; }
+.sx-quote-art {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  width: 8.5rem;
+  height: auto;
+  margin-inline: auto;
+  filter: drop-shadow(0 12px 12px rgba(91, 63, 176, 0.25));
+  animation: sx-float 4s ease-in-out infinite;
+}
+.sx-float { position: absolute; z-index: 0; pointer-events: none; }
+@keyframes sx-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@media (min-width: 640px) {
+  .sx-quote-card { padding: 1.75rem 2rem; }
+  .sx-quote-art { width: 10.5rem; }
+}
+
+/* Smaller cards on the Resources page */
+.sx-quote-card-sm { display: flex; flex-direction: column; justify-content: space-between; gap: 0.75rem; padding: 1.25rem; border-radius: 1.5rem; }
+.sx-quote-card-sm .sx-quote-body { flex: 0 1 auto; }
+.sx-quote-card-sm .sx-quote-text { font-size: clamp(1.05rem, 2vw, 1.3rem); }
+.sx-quote-card-sm .sx-quote-art { width: 5.5rem; margin: 0 0 0 auto; }
+.sx-quote-card-sm .sx-quote-mark { font-size: 3.4rem; height: 1.5rem; margin-top: 0.25rem; }
+
+.sx-section-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  border-radius: 1.75rem;
+  padding: 1.25rem 1.5rem;
+  background: linear-gradient(120deg, #e9fff6 0%, #efe6ff 55%, #ffe6f2 100%);
+}
+.sx-section-banner img { width: 5rem; height: auto; filter: drop-shadow(0 8px 8px rgba(63, 191, 156, 0.35)); }
+
+/* ----- Check-in page ----- */
+.sx-progress { width: 100%; height: 12px; overflow: hidden; border-radius: 9999px; background-color: #e8e9f5; }
+.sx-progress-fill {
+  height: 12px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #8a6ae0 0%, #ff9ec8 60%, #ffb890 100%);
+  transition: width 0.3s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sx-quote-art, .sx-mood[data-selected="true"] .sx-mood-icon img { animation: none; }
+  .sx-mood, .sx-mood-icon img, .sx-btn, .sx-btn-soft, .sx-action { transition: none; }
+}
+
+/* Keep Tailwind's "hidden" working on sx- components (JS toggles it). */
+.sx-quote-card.hidden, .sx-panel.hidden, .sx-hero.hidden { display: none; }

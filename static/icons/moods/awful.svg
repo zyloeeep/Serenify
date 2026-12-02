@@ -1,7 +1,28 @@
-<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<!-- Uploaded to: SVG Repo, www.svgrepo.com, Transformed by: SVG Repo Mixer Tools -->
-<svg fill="#2D3990" width="800px" height="800px" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" stroke="#2D3990" stroke-width="1.92">
-<g id="SVGRepo_bgCarrier" stroke-width="0"/>
-<g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"/>
-<g id="SVGRepo_iconCarrier"> <g data-name="Layer 36" id="Layer_36"> <path d="M32,3A29,29,0,1,0,61,32,29,29,0,0,0,32,3Zm0,56A27,27,0,1,1,59,32,27,27,0,0,1,32,59ZM48.67,41.25a1,1,0,0,1,.08,1.42A1,1,0,0,1,48,43a1,1,0,0,1-.67-.25l-.53-.49C44.21,39.92,39.88,36,32,36s-12.21,3.92-14.8,6.26l-.53.49a1,1,0,1,1-1.34-1.5l.53-.47C18.66,38.24,23.35,34,32,34s13.34,4.24,16.14,6.78ZM36,22a6,6,0,1,0,9.69-4.73l1.76-.88a1,1,0,1,0-.9-1.78L43.17,16.3l-.09,0-6.25,3.12,0,0a.88.88,0,0,0-.24.19l-.08.09a.94.94,0,0,0-.12.22l0,.06a.09.09,0,0,1,0,.05h0A6.2,6.2,0,0,0,36,22Zm6,4a4,4,0,0,1-4-4,4,4,0,0,1,.13-.95l5.44-2.72A4,4,0,0,1,42,26ZM16,22a6,6,0,0,0,12,0,6.43,6.43,0,0,0-.3-1.89s0,0,0,0v0l0,0a1.1,1.1,0,0,0-.15-.26l-.06-.08a1.24,1.24,0,0,0-.26-.19s0,0,0,0l-6.24-3.12h0l-.09,0-3.38-1.69a1,1,0,0,0-.9,1.78l1.76.88A6,6,0,0,0,16,22Zm4.43-3.67,5.44,2.72A4,4,0,0,1,26,22a4,4,0,1,1-5.57-3.67Z"/> </g> </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 0 216 200" role="img">
+<defs>
+<radialGradient id="pin_body" cx="0.34" cy="0.26" r="0.95">
+  <stop offset="0" stop-color="#ffdcec"/><stop offset="0.5" stop-color="#ff9ec8"/><stop offset="1" stop-color="#e8689f"/>
+</radialGradient>
+<linearGradient id="pin_shade" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0.55" stop-color="#e8689f" stop-opacity="0"/><stop offset="1" stop-color="#e8689f" stop-opacity="0.55"/>
+</linearGradient>
+<radialGradient id="pin_blush" cx="0.5" cy="0.5" r="0.5">
+  <stop offset="0" stop-color="#ff6fa3" stop-opacity="0.75"/><stop offset="1" stop-color="#ff6fa3" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="pin_heart" cx="0.35" cy="0.25" r="0.9">
+  <stop offset="0" stop-color="#ffd6c2"/><stop offset="0.5" stop-color="#ff8fa8"/><stop offset="1" stop-color="#e5506f"/>
+</radialGradient>
+<filter id="pin_soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<ellipse cx="100" cy="186" rx="64" ry="9" fill="#5b3fb0" opacity="0.22" filter="url(#pin_soft)"/>
+<path d="M100 26 C128 22 150 34 160 54 C184 60 196 84 194 110 C192 152 160 180 100 180 C40 180 8 152 6 110 C4 84 16 60 40 54 C50 34 72 22 100 26 Z" fill="url(#pin_body)"/>
+<path d="M100 26 C128 22 150 34 160 54 C184 60 196 84 194 110 C192 152 160 180 100 180 C40 180 8 152 6 110 C4 84 16 60 40 54 C50 34 72 22 100 26 Z" fill="url(#pin_shade)"/>
+<ellipse cx="62" cy="52" rx="26" ry="13" fill="#fff" opacity="0.62" transform="rotate(-28 62 52)"/>
+<circle cx="36" cy="82" r="5" fill="#fff" opacity="0.7"/>
+<ellipse cx="164" cy="150" rx="14" ry="7" fill="#fff" opacity="0.22" transform="rotate(-35 164 150)"/>
+<ellipse cx="52" cy="126" rx="17" ry="11" fill="url(#pin_blush)"/>
+<ellipse cx="148" cy="126" rx="17" ry="11" fill="url(#pin_blush)"/>
+<ellipse cx="70" cy="104" rx="11" ry="14" fill="#25285e"/><circle cx="73.5" cy="98" r="4.6" fill="#fff"/><circle cx="66.5" cy="109" r="2.2" fill="#fff" opacity="0.9"/><ellipse cx="130" cy="104" rx="11" ry="14" fill="#25285e"/><circle cx="133.5" cy="98" r="4.6" fill="#fff"/><circle cx="126.5" cy="109" r="2.2" fill="#fff" opacity="0.9"/><path d="M62 124 C56 134 58 142 66 142 C74 142 74 132 62 124Z" fill="#8fd3ff" stroke="#fff" stroke-width="1.5"/><path d="M54 88 L82 78" stroke="#25285e" stroke-width="4.5" stroke-linecap="round"/><path d="M146 88 L118 78" stroke="#25285e" stroke-width="4.5" stroke-linecap="round"/>
+<path d="M88 136 Q100 122 112 136" fill="none" stroke="#25285e" stroke-width="5.5" stroke-linecap="round"/>
+
+</svg>

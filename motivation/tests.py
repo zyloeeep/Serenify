@@ -82,10 +82,27 @@ class LoginQuoteTests(TestCase):
         client.get(reverse("student_home"))
         self.assertEqual(client.session[SESSION_KEY], before)
 
-    def test_counselor_dashboard_shows_quote_too(self):
-        client = self._login(self.counselor)
-        response = client.get(reverse("admin_home"))
-        self.assertContains(response, "A Little Reminder for You")
+    def test_counselor_and_admin_pages_never_show_quotes(self):
+        admin = User.objects.create_user("admin1", password=PASSWORD, is_staff=True, is_superuser=True)
+        for user in (self.counselor, admin):
+            client = self._login(user)
+            self.assertNotIn(SESSION_KEY, client.session)
+            for name in ("admin_home", "admin_users", "admin_checkins", "results_matrix"):
+                response = client.get(reverse(name))
+                self.assertEqual(response.status_code, 200, name)
+                body = response.content.decode()
+                self.assertNotIn("A Little Reminder for You", body, name)
+                self.assertNotIn("sx-quote-card", body, name)
+                self.assertNotIn("mascots/", body, name)
+
+    def test_student_home_has_mascot_mood_picker_and_quote_card(self):
+        client = self._login(self.student)
+        response = client.get(reverse("student_home"))
+        self.assertContains(response, "sx-quote-card")
+        self.assertContains(response, "mascots/lavender-heart.svg")
+        self.assertContains(response, "mascots/family.svg")
+        for mood in ("great", "good", "okay", "bad", "awful"):
+            self.assertContains(response, f"icons/moods/{mood}.svg")
 
     def test_next_login_never_repeats_the_previous_quote(self):
         previous = None
@@ -135,6 +152,10 @@ class ResourcesPageTests(TestCase):
         self.assertContains(response, "Words of Encouragement")
         self.assertContains(response, "Mental Health Resources")
         quotes = response.context["quotes"]
+        cards = response.context["quote_cards"]
+        self.assertEqual([c["text"] for c in cards], quotes)
+        self.assertTrue(all(c["tone"] and c["mascot"] for c in cards))
+        self.assertContains(response, "sx-quote-card-sm")
         self.assertGreaterEqual(len(quotes), 3)
         self.assertEqual(len(quotes), len(set(quotes)))
         self.assertIn(catalog.SUPPORT_NOTE, response.content.decode().replace("&#x27;", "'"))

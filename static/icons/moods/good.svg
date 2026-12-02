@@ -1,7 +1,28 @@
-<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<!-- Uploaded to: SVG Repo, www.svgrepo.com, Transformed by: SVG Repo Mixer Tools -->
-<svg fill="#2D3990" width="800px" height="800px" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" stroke="#2D3990" stroke-width="1.92">
-<g id="SVGRepo_bgCarrier" stroke-width="0"/>
-<g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round" stroke="#CCCCCC" stroke-width="0.128"/>
-<g id="SVGRepo_iconCarrier"> <g data-name="Layer 2" id="Layer_2"> <path d="M42,16a6,6,0,1,0,6,6A6,6,0,0,0,42,16Zm0,10a4,4,0,1,1,4-4A4,4,0,0,1,42,26ZM22,28a6,6,0,1,0-6-6A6,6,0,0,0,22,28Zm0-10a4,4,0,1,1-4,4A4,4,0,0,1,22,18ZM47,33H17a1,1,0,0,0-1,1c0,9.93,7.18,18,16,18s16-8.07,16-18A1,1,0,0,0,47,33Zm-1.71,6H18.71A18,18,0,0,1,18,35H46A18,18,0,0,1,45.29,39Zm-18.6,9.8a6.44,6.44,0,0,1,10.62,0,12.35,12.35,0,0,1-10.62,0Zm12.35-1A8.81,8.81,0,0,0,32,44a8.81,8.81,0,0,0-7,3.81A15.56,15.56,0,0,1,19.43,41H44.57A15.56,15.56,0,0,1,39,47.81ZM32,3A29,29,0,1,0,61,32,29,29,0,0,0,32,3Zm0,56A27,27,0,1,1,59,32,27,27,0,0,1,32,59Z"/> </g> </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 0 216 200" role="img">
+<defs>
+<radialGradient id="min_body" cx="0.34" cy="0.26" r="0.95">
+  <stop offset="0" stop-color="#dcfff3"/><stop offset="0.5" stop-color="#86e6c8"/><stop offset="1" stop-color="#3fbf9c"/>
+</radialGradient>
+<linearGradient id="min_shade" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0.55" stop-color="#3fbf9c" stop-opacity="0"/><stop offset="1" stop-color="#3fbf9c" stop-opacity="0.55"/>
+</linearGradient>
+<radialGradient id="min_blush" cx="0.5" cy="0.5" r="0.5">
+  <stop offset="0" stop-color="#ff6fa3" stop-opacity="0.75"/><stop offset="1" stop-color="#ff6fa3" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="min_heart" cx="0.35" cy="0.25" r="0.9">
+  <stop offset="0" stop-color="#ffd6c2"/><stop offset="0.5" stop-color="#ff8fa8"/><stop offset="1" stop-color="#e5506f"/>
+</radialGradient>
+<filter id="min_soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<ellipse cx="100" cy="186" rx="64" ry="9" fill="#5b3fb0" opacity="0.22" filter="url(#min_soft)"/>
+<path d="M100 26 C128 22 150 34 160 54 C184 60 196 84 194 110 C192 152 160 180 100 180 C40 180 8 152 6 110 C4 84 16 60 40 54 C50 34 72 22 100 26 Z" fill="url(#min_body)"/>
+<path d="M100 26 C128 22 150 34 160 54 C184 60 196 84 194 110 C192 152 160 180 100 180 C40 180 8 152 6 110 C4 84 16 60 40 54 C50 34 72 22 100 26 Z" fill="url(#min_shade)"/>
+<ellipse cx="62" cy="52" rx="26" ry="13" fill="#fff" opacity="0.62" transform="rotate(-28 62 52)"/>
+<circle cx="36" cy="82" r="5" fill="#fff" opacity="0.7"/>
+<ellipse cx="164" cy="150" rx="14" ry="7" fill="#fff" opacity="0.22" transform="rotate(-35 164 150)"/>
+<ellipse cx="52" cy="126" rx="17" ry="11" fill="url(#min_blush)"/>
+<ellipse cx="148" cy="126" rx="17" ry="11" fill="url(#min_blush)"/>
+<ellipse cx="70" cy="104" rx="11" ry="14" fill="#25285e"/><circle cx="73.5" cy="98" r="4.6" fill="#fff"/><circle cx="66.5" cy="109" r="2.2" fill="#fff" opacity="0.9"/><path d="M119 104 Q130 88 141 104" fill="none" stroke="#25285e" stroke-width="6" stroke-linecap="round"/>
+<path d="M88 124 Q100 138 112 124" fill="none" stroke="#25285e" stroke-width="5.5" stroke-linecap="round"/>
+<path transform="translate(160 40) scale(0.9)" d="M0 -12 Q2 -2 12 0 Q2 2 0 12 Q-2 2 -12 0 Q-2 -2 0 -12Z" fill="#fff" opacity="0.95"/>
+</svg>

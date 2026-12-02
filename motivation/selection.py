@@ -55,3 +55,22 @@ def pick_resources_quotes(count=4):
     """`count` different messages for the Resources page (fresh on every call)."""
     pool = resources_pool()
     return random.sample(pool, min(count, len(pool)))
+
+
+# Visual tones for the Resources quote cards: (CSS tone, mascot image in static/).
+QUOTE_TONES = [
+    ("lavender", "images/mascots/lavender-heart.svg"),
+    ("pink", "images/mascots/pink-happy.svg"),
+    ("mint", "images/mascots/mint-wink.svg"),
+    ("peach", "images/mascots/peach-happy.svg"),
+    ("yellow", "icons/moods/great.svg"),
+]
+
+
+def decorate_quotes(texts):
+    """Pair each text with a tone + mascot, in a fresh random order each time."""
+    tones = random.sample(QUOTE_TONES, len(QUOTE_TONES))
+    return [
+        {"text": text, "tone": tones[i % len(tones)][0], "mascot": tones[i % len(tones)][1]}
+        for i, text in enumerate(texts)
+    ]
