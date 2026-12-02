@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static motivation_tags %}
 {% block content %}
 <div class="max-w-6xl px-4 py-6 sm:px-8 lg:px-12 lg:py-10">
 
@@ -10,6 +10,8 @@
   <p class="mt-1 text-base text-[#1f1f5c] sm:text-lg">
     Take a moment to check in with yourself.
   </p>
+
+  {% login_quote %}
 
   <section class="mt-8 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
 

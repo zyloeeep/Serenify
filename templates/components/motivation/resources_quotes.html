@@ -1,0 +1,17 @@
+{# Expects: quotes (list of text), quotes_heading, quotes_subheading, support_note #}
+{% if quotes %}
+<section class="mt-8" aria-label="{{ quotes_heading }}">
+  <h2 class="text-2xl font-bold text-[#1f1f5c]">{{ quotes_heading }}</h2>
+  <p class="mt-1 text-base text-[#1f1f5c]">{{ quotes_subheading }}</p>
+
+  <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+    {% for quote in quotes %}
+    <blockquote class="rounded-2xl border border-gray-200 p-5 shadow-sm sm:p-6" style="background-color: #eef1fb;">
+      <p class="text-base leading-relaxed text-[#1f1f5c]">{{ quote }}</p>
+    </blockquote>
+    {% endfor %}
+  </div>
+
+  <p class="mt-4 text-sm text-gray-500">{{ support_note }}</p>
+</section>
+{% endif %}

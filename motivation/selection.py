@@ -1,0 +1,57 @@
+"""Random selection of supportive messages (login, Resources page).
+
+Messages come from catalog.py. A message is identified by a short key made from
+its text, so editing the catalog never needs a migration: a removed or edited
+message simply stops matching its old key.
+"""
+import hashlib
+import random
+
+from . import catalog
+
+
+def key_for(text):
+    return hashlib.sha1(text.encode("utf-8")).hexdigest()[:12]
+
+
+def _unique(texts):
+    seen, result = set(), []
+    for text in texts:
+        if text not in seen:
+            seen.add(text)
+            result.append(text)
+    return result
+
+
+def login_pool():
+    return _unique(catalog.GENERAL_QUOTES)
+
+
+def resources_pool():
+    """Everything supportive in the catalog, without duplicates."""
+    texts = list(catalog.GENERAL_QUOTES)
+    for messages in catalog.CHECKIN_MESSAGES.values():
+        texts.extend(messages)
+    return _unique(texts)
+
+
+def text_for_key(key, pool=None):
+    """The catalog text for a key, or None if it no longer exists."""
+    for text in pool if pool is not None else login_pool():
+        if key_for(text) == key:
+            return text
+    return None
+
+
+def pick_login_quote(exclude_key=None):
+    """Return (key, text). Avoids `exclude_key` whenever another one exists."""
+    pool = login_pool()
+    choices = [t for t in pool if key_for(t) != exclude_key] or pool
+    text = random.choice(choices)
+    return key_for(text), text
+
+
+def pick_resources_quotes(count=4):
+    """`count` different messages for the Resources page (fresh on every call)."""
+    pool = resources_pool()
+    return random.sample(pool, min(count, len(pool)))

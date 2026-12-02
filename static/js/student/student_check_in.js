@@ -28,8 +28,25 @@ document.addEventListener("DOMContentLoaded", function () {
         backButton: document.getElementById("back-button"),
         nextButton: document.getElementById("next-button"),
         errorMessage: document.getElementById("error-message"),
-        complete: document.getElementById("check-in-complete")
+        complete: document.getElementById("check-in-complete"),
+        supportBox: document.getElementById("support-message"),
+        supportHeading: document.getElementById("support-message-heading"),
+        supportText: document.getElementById("support-message-text"),
+        supportNote: document.getElementById("support-message-note")
     };
+
+    // Shows the personalized message returned by the server (textContent only).
+    function showSupportMessage(message) {
+        if (!els.supportBox || !message || !message.text) {
+            return;
+        }
+        if (message.heading) {
+            els.supportHeading.textContent = message.heading;
+        }
+        els.supportText.textContent = message.text;
+        els.supportNote.textContent = message.note || "";
+        els.supportBox.classList.remove("hidden");
+    }
 
     const csrfInput = root.querySelector("[name=csrfmiddlewaretoken]");
     const csrfToken = csrfInput ? csrfInput.value : "";
@@ -113,6 +130,7 @@ document.addEventListener("DOMContentLoaded", function () {
             }
 
             state.completed = true;
+            showSupportMessage(data && data.message);
             root.classList.add("hidden");
             if (els.complete) {
                 els.complete.classList.remove("hidden");

@@ -204,6 +204,7 @@ def submit_checkin(user, checkin_id, answers):
 
     # Phase 4: tell the related counselors (sent only after this commits).
     notification_triggers.checkin_submitted(checkin)
+    return checkin
 
 
 # --------------------------------------------------------------------------

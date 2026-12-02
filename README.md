@@ -34,6 +34,14 @@ The system is developed using **Django, HTML, Tailwind CSS, and JavaScript,** wi
 
 ---
 
+## Motivational Quotes and Supportive Messages
+
+All wording lives in **one file**: `motivation/catalog.py`. Add, edit or remove a message by editing the plain strings there. No migration is needed. Use original wording only, never invent an author.
+
+- **Login reminder** ("A Little Reminder for You"): one random quote is chosen at every successful login (students, counselors and administrators) and shown on the dashboard. It is kept in the login session, so refreshing or moving around does not change it. The next login avoids repeating the previous quote (the only thing stored is the key of the last quote, in `motivation.LoginQuoteState`).
+- **Resources page** ("Words of Encouragement"): several random messages on every open or refresh, rendered by `templates/components/motivation/resources_quotes.html`. The rest of the page is left for the main Resources content.
+- **After a check-in** ("A Message for You"): the server picks a message from the student's own saved scores (`motivation/personalization.py`) and returns it only in the submit response. Unanswered questions and the optional follow-up are never used, nothing is stored or logged, and the scoring in `checkins/scoring.py` is untouched. Messages are never a substitute for counseling; a note says so.
+
 ## Check-In System
 
 ### How a check-in works

@@ -17,6 +17,8 @@ from apps.core.decorators import admin_required
 from appointments.permissions import visible_appointments
 from checkins.permissions import can_view_all_checkins, visible_checkins
 from followups.permissions import visible_followups
+from motivation import catalog
+from motivation.selection import pick_resources_quotes
 
 from .forms import LoginForm, SignUpForm
 from .models import CounselorProfile, StudentProfile
@@ -154,9 +156,16 @@ def appointments(request):
 
 
 def resources(request):
-    return render(request, "pages/students/resources.html")
+    # A fresh random set of supportive messages on every open / refresh.
+    return render(request, "pages/students/resources.html", {
+        "quotes": pick_resources_quotes(RESOURCES_QUOTE_COUNT),
+        "quotes_heading": catalog.RESOURCES_HEADING,
+        "quotes_subheading": catalog.RESOURCES_SUBHEADING,
+        "support_note": catalog.SUPPORT_NOTE,
+    })
 
 
+RESOURCES_QUOTE_COUNT = 4
 DIRECTORY_PAGE_SIZE = 20
 
 

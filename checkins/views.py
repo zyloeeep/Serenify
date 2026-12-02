@@ -8,6 +8,8 @@ from django.views.decorators.http import require_POST
 from django.http import Http404, HttpResponseBadRequest, JsonResponse
 from apps.accounts.permissions import get_student_filter
 
+from motivation.personalization import general_message, message_for_items
+
 from .models import CheckIn
 from .permissions import staff_required, student_only, visible_checkins
 from .services import (
@@ -66,10 +68,18 @@ def submit_checkin_view(request):
         return JsonResponse({"error": "Invalid request."}, status=400)
 
     try:
-        submit_checkin(request.user, data.get("checkin_id"), data.get("answers"))
+        checkin = submit_checkin(request.user, data.get("checkin_id"), data.get("answers"))
     except SubmissionError as exc:
         return JsonResponse({"error": exc.message}, status=exc.status)
-    return JsonResponse({"ok": True})
+
+    # Supportive message chosen from this student's own saved answers. It is
+    # only returned in this response (never stored, logged or put in a URL).
+    # The check-in is already saved, so a problem here must not fail the submit.
+    try:
+        message = message_for_items(checkin.items.all())
+    except Exception:
+        message = general_message()
+    return JsonResponse({"ok": True, "message": message})
 
 
 # ----- Counselor / administrator pages (server-rendered, no JSON API) -----

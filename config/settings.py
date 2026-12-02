@@ -64,6 +64,7 @@ INSTALLED_APPS = [
     "checkins",
     "followups",
     "notifications",
+    "motivation",
 ]
 
 
