@@ -17,10 +17,6 @@
   {% endif %}
 
   <div class="mt-6 flex flex-wrap items-center gap-2 text-sm font-semibold">
-    <a href="{% url 'results_matrix' %}"
-    class="inline-block rounded-xl bg-[#1f1f5c] px-6 py-3 text-sm font-semibold text-white transition hover:opacity-90">
-    Open results matrix
-    </a>
     <a href="{% url 'admin_checkins' %}{% if student_filter %}?student={{ student_filter.pk }}{% endif %}"
        class="rounded-full border px-4 py-2 {% if not status %}border-[#1f1f5c] bg-[#1f1f5c] text-white{% else %}border-gray-200 bg-white text-[#1f1f5c]{% endif %}">All</a>
     <a href="?status=pending{{ student_param }}"
@@ -32,8 +28,8 @@
   </div>
 
   <section class="mt-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
-    <div class="overflow-x-auto">
-      <table class="w-full min-w-[36rem] text-left text-[#1f1f5c]">
+    <div class="table-scroll overflow-x-auto" tabindex="0" role="region" aria-label="Table (scrolls sideways on small screens)">
+      <table class="responsive-table w-full text-left text-[#1f1f5c]">
         <thead>
           <tr class="border-b border-gray-200 text-base">
             <th class="py-3 pr-4 font-bold">Student</th>
@@ -45,14 +41,14 @@
         <tbody class="divide-y divide-gray-100">
           {% for c in page %}
           <tr class="text-sm">
-            <td class="py-3 pr-4 font-medium">{{ c.user.get_full_name|default:c.user.username }}</td>
-            <td class="py-3 pr-4 text-gray-600">{{ c.completed_at|date:"M d, Y g:i A" }}</td>
-            <td class="py-3 pr-4">
+            <td data-label="Student" class="py-3 pr-4 font-medium">{{ c.user.get_full_name|default:c.user.username }}</td>
+            <td data-label="Completed" class="py-3 pr-4 text-gray-600">{{ c.completed_at|date:"M d, Y g:i A" }}</td>
+            <td data-label="Review" class="py-3 pr-4">
               <span class="rounded-full px-3 py-1 text-xs font-semibold {% if c.review_status == 'approved' %}bg-green-100 text-green-800{% elif c.review_status == 'declined' %}bg-gray-100 text-gray-700{% else %}bg-yellow-100 text-yellow-800{% endif %}">
                 {{ c.get_review_status_display }}
               </span>
             </td>
-            <td class="py-3 pr-4">
+            <td data-label="Details" class="py-3 pr-4">
               <a href="{% url 'admin_checkin_detail' c.pk %}" class="font-semibold underline">View answers</a>
             </td>
           </tr>

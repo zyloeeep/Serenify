@@ -1,0 +1,130 @@
+/* Sign-up form: live Student ID / email availability, password requirements,
+   strength bar and confirm-password feedback.
+   Kept separate from the compiled Tailwind output.css so it works without a rebuild. */
+:root {
+  --su-navy: #2e3a8f;
+  --su-ink: #25285e;
+  --su-ok: #15803d;
+  --su-ok-soft: #dcfce7;
+  --su-bad: #dc2626;
+  --su-warn: #d97706;
+  --su-muted: #6b7280;
+  --su-track: #e5e7eb;
+}
+
+/* ----- Field wrapper, label row ----- */
+.su-field { margin-bottom: 1rem; }
+@media (min-width: 768px) { .su-field { margin-bottom: 1.25rem; } }
+
+.su-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+.su-label {
+  font-family: var(--font-form, "Space Mono", monospace);
+  font-size: 0.875rem;
+  color: var(--su-ink);
+}
+
+/* ----- Input states (override the default ink border) ----- */
+.su-field input.is-valid { border-color: var(--su-ok); }
+.su-field input.is-valid:focus { box-shadow: 0 0 0 4px rgba(21, 128, 61, 0.18); }
+.su-field input.is-invalid { border-color: var(--su-bad); }
+.su-field input.is-invalid:focus { box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.18); }
+/* Clear, visible focus on every field. */
+.su-field input:focus { outline: none; border-color: var(--su-navy); box-shadow: 0 0 0 4px rgba(46, 58, 143, 0.2); }
+.su-field input.is-valid:focus { border-color: var(--su-ok); }
+.su-field input.is-invalid:focus { border-color: var(--su-bad); }
+.su-field input::-ms-reveal, .su-field input::-ms-clear { display: none; }
+
+/* ----- One-line status under Student ID / email / confirm ----- */
+.su-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  margin: 0.4rem 0 0;
+  min-height: 1.1rem;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--su-muted);
+}
+.su-status .su-icon { flex: none; width: 1rem; height: 1rem; margin-top: 0.05rem; }
+.su-status.is-available, .su-status.is-match { color: var(--su-ok); font-weight: 600; }
+.su-status.is-registered, .su-status.is-invalid, .su-status.is-mismatch { color: var(--su-bad); font-weight: 600; }
+.su-status.is-checking { color: var(--su-muted); }
+.su-status.is-neutral { color: var(--su-muted); }
+.su-status .su-icon { display: none; }
+.su-status.is-available .su-icon--ok,
+.su-status.is-match .su-icon--ok,
+.su-status.is-registered .su-icon--bad,
+.su-status.is-invalid .su-icon--bad,
+.su-status.is-mismatch .su-icon--bad { display: block; }
+
+/* ----- Password requirements checklist ----- */
+.su-rules-title {
+  margin: 0.75rem 0 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--su-ink);
+}
+.su-rules { margin: 0; padding: 0; list-style: none; }
+.su-rules li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.12rem 0;
+  font-size: 0.8rem;
+  color: var(--su-muted);
+  transition: color 0.15s ease;
+}
+.su-rules .su-check {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: #c4c7d0;           /* muted until satisfied */
+  transition: color 0.15s ease;
+}
+.su-rules li.is-met { color: var(--su-ok); }
+.su-rules li.is-met .su-check { color: var(--su-ok); }
+
+/* ----- Strength indicator ----- */
+.su-strength { margin-top: 0.75rem; }
+.su-strength-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--su-ink);
+}
+.su-strength-label { font-weight: 700; }
+.su-strength-bar {
+  height: 0.5rem;
+  margin-top: 0.3rem;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: var(--su-track);
+}
+.su-strength-fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: 9999px;
+  background: var(--su-track);
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+.su-strength[data-level="weak"] .su-strength-fill { width: 33%; background: var(--su-bad); }
+.su-strength[data-level="weak"] .su-strength-label { color: var(--su-bad); }
+.su-strength[data-level="medium"] .su-strength-fill { width: 66%; background: var(--su-warn); }
+.su-strength[data-level="medium"] .su-strength-label { color: var(--su-warn); }
+.su-strength[data-level="strong"] .su-strength-fill { width: 100%; background: var(--su-ok); }
+.su-strength[data-level="strong"] .su-strength-label { color: var(--su-ok); }
+
+/* ----- Server-side errors ----- */
+.su-error { margin: 0.4rem 0 0; font-size: 0.8rem; color: var(--su-bad); }
+
+@media (prefers-reduced-motion: reduce) {
+  .su-strength-fill, .su-rules li, .su-rules .su-check { transition: none; }
+}

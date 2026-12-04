@@ -79,5 +79,8 @@
       <p class="mt-1 text-sm text-gray-600">{{ followup_count }} follow-up{{ followup_count|pluralize }}</p>
     </a>
   </div>
+
+  {# ---------- This student's matrix (directly under Student records) ---------- #}
+  {% include "pages/admin/_student_matrix.html" %}
 </div>
 {% endblock %}

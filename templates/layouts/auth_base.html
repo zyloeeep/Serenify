@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Serenify{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'css/output.css' %}">
+  {% block extra_head %}{% endblock %}
 </head>
 <body class="min-h-screen overflow-x-hidden bg-white">
   <main class="grid min-h-screen grid-cols-1 md:grid-cols-2">

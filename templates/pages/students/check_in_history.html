@@ -10,8 +10,8 @@
   </p>
 
   <section class="mt-8 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
-    <div class="overflow-x-auto">
-      <table class="w-full min-w-[28rem] text-left text-[#1f1f5c]">
+    <div class="table-scroll overflow-x-auto" tabindex="0" role="region" aria-label="Table (scrolls sideways on small screens)">
+      <table class="responsive-table w-full text-left text-[#1f1f5c]">
         <thead>
           <tr class="border-b border-gray-200 text-base">
             <th class="py-3 pr-4 font-bold">Date and time</th>
@@ -23,12 +23,12 @@
         <tbody class="divide-y divide-gray-100">
           {% for c in page %}
           <tr class="text-sm">
-            <td class="py-3 pr-4 font-medium">{{ c.completed_at|date:"M d, Y g:i A" }}</td>
-            <td class="py-3 pr-4 text-gray-600">{{ c.items.count }}</td>
-            <td class="py-3 pr-4">
+            <td data-label="Date and time" class="py-3 pr-4 font-medium">{{ c.completed_at|date:"M d, Y g:i A" }}</td>
+            <td data-label="Questions" class="py-3 pr-4 text-gray-600">{{ c.items.count }}</td>
+            <td data-label="Status" class="py-3 pr-4">
               <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">Completed</span>
             </td>
-            <td class="py-3 pr-4">
+            <td data-label="Details" class="py-3 pr-4">
               <a href="{% url 'checkin_history_detail' c.pk %}" class="font-semibold underline">View answers</a>
             </td>
           </tr>

@@ -8,6 +8,9 @@
     input.type = visible ? "text" : "password";
     button.setAttribute("aria-pressed", visible ? "true" : "false");
     button.setAttribute("aria-label", visible ? "Hide password" : "Show password");
+    // Labeled variant ("Show Password" / "Hide Password" next to the eye icon).
+    var text = button.querySelector("[data-toggle-label]");
+    if (text) text.textContent = visible ? "Hide Password" : "Show Password";
   }
 
   function init() {

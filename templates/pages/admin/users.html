@@ -32,8 +32,8 @@
 
   {# ---------- Table ---------- #}
   <section class="mt-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
-    <div class="overflow-x-auto">
-      <table class="w-full min-w-[44rem] text-left text-[#1f1f5c]">
+    <div class="table-scroll overflow-x-auto" tabindex="0" role="region" aria-label="Table (scrolls sideways on small screens)">
+      <table class="responsive-table w-full text-left text-[#1f1f5c]">
         <thead>
           <tr class="border-b border-gray-200 text-sm">
             <th class="py-3 pr-4 font-bold">Name</th>
@@ -47,7 +47,7 @@
         <tbody class="divide-y divide-gray-100 text-sm">
           {% for u in page %}
           <tr>
-            <td class="py-3 pr-4">
+            <td data-label="Name" class="py-3 pr-4">
               <div class="flex items-center gap-3">
                 <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1f1f5c] text-xs font-bold text-white">
                   {{ u.get_full_name|default:u.username|slice:":1"|upper }}
@@ -55,15 +55,15 @@
                 <span class="font-medium">{{ u.get_full_name|default:u.username }}</span>
               </div>
             </td>
-            <td class="py-3 pr-4 text-gray-600">{{ u.email|default:"-" }}</td>
-            <td class="py-3 pr-4 text-gray-600">{{ u.username }}</td>
-            <td class="py-3 pr-4">
+            <td data-label="Email" class="py-3 pr-4 text-gray-600">{{ u.email|default:"-" }}</td>
+            <td data-label="Student ID" class="py-3 pr-4 text-gray-600">{{ u.username }}</td>
+            <td data-label="Status" class="py-3 pr-4">
               <span class="rounded-full px-3 py-1 text-xs font-semibold {% if u.is_active %}bg-green-100 text-green-800{% else %}bg-gray-100 text-gray-700{% endif %}">
                 {% if u.is_active %}Active{% else %}Inactive{% endif %}
               </span>
             </td>
-            <td class="py-3 pr-4 text-gray-600">Student</td>
-            <td class="py-3">
+            <td data-label="Role" class="py-3 pr-4 text-gray-600">Student</td>
+            <td data-label="Action" class="py-3">
               <a href="{% url 'admin_student_profile' u.pk %}" class="font-semibold underline">View Details</a>
             </td>
           </tr>

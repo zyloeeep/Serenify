@@ -109,6 +109,50 @@ def build_matrix(user, category=None, page_number=None, per_page=20):
 
 
 # --------------------------------------------------------------------------
+# One student's own matrix (shown on the Student Profile page)
+# --------------------------------------------------------------------------
+def build_student_matrix(user, student, sessions=MATRIX_SESSIONS):
+    """Matrix for ONE student: rows = Overall + the seven categories,
+    columns = that student's latest check-ins (newest first).
+
+    Only check-ins `user` may see (`visible_checkins`) are read, and only the
+    given student's, so records can never leak between students.
+    """
+    checkins = list(
+        visible_checkins(user)
+        .filter(user_id=student.pk)
+        .prefetch_related("items")
+        .order_by("-completed_at", "-id")[:sessions]
+    )
+    summaries = [summarize(c.items.all()) for c in checkins]
+
+    columns = [
+        {"label": SESSION_LABELS[i] if i < len(SESSION_LABELS) else f"#{i + 1}",
+         "date": _date(c), "checkin": c}
+        for i, c in enumerate(checkins)
+    ]
+
+    def make_row(label, values, is_overall=False):
+        cells = [
+            {"checkin": c, "value": v, "band": band(v), "delta": None}
+            for c, v in zip(checkins, values)
+        ]
+        # Change versus the previous (older) check-in, same rule as build_matrix.
+        for i, cell in enumerate(cells[:-1]):
+            older = cells[i + 1]["value"]
+            if cell["value"] is not None and older is not None:
+                cell["delta"] = round(cell["value"] - older, 2)
+        return {"label": label, "is_overall": is_overall, "cells": cells}
+
+    rows = [make_row("Overall wellbeing", [s["overall"] for s in summaries], True)]
+    rows += [
+        make_row(cat, [s["categories"][cat] for s in summaries])
+        for cat in scoring.CATEGORIES
+    ]
+    return {"has_checkins": bool(checkins), "columns": columns, "rows": rows}
+
+
+# --------------------------------------------------------------------------
 # One student: check-in list + chart data
 # --------------------------------------------------------------------------
 def student_checkins(user, student_id):

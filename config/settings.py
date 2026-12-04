@@ -127,6 +127,10 @@ AUTH_PASSWORD_VALIDATORS = [
     {
         'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
     },
+    {
+        # uppercase + lowercase + number + special character (see apps/accounts/validators.py)
+        'NAME': 'apps.accounts.validators.PasswordComplexityValidator',
+    },
 ]
 
 

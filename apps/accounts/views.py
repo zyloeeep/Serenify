@@ -6,21 +6,28 @@ from django.contrib.auth import views as auth_views
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.contrib.messages.views import SuccessMessageMixin
+from django.core.cache import cache
+from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
+from django.core.validators import validate_email
+from django.db import IntegrityError, transaction
 from django.db.models import Q, Value
 from django.db.models.functions import Concat
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_GET
 
 from apps.core.decorators import admin_required
 from appointments.permissions import visible_appointments
+from checkins import analytics
 from checkins.permissions import can_view_all_checkins, visible_checkins
 from followups.permissions import visible_followups
 from motivation import catalog
 from motivation.selection import decorate_quotes, pick_resources_quotes
 
-from .forms import LoginForm, SignUpForm
+from .forms import LoginForm, SignUpForm, email_taken, normalize_student_id, student_id_taken
 from .models import CounselorProfile, StudentProfile
 from .permissions import manageable_students
 
@@ -54,18 +61,71 @@ def signup(request):
     if request.method == "POST":
         form = SignUpForm(request.POST)
         if form.is_valid():
-            user = User.objects.create_user(
-                username=form.cleaned_data["student_id"],
-                email=form.cleaned_data["email"],
-                password=form.cleaned_data["password"],
-                first_name=form.cleaned_data["name"],
-            )
-            login(request, user)
-            return redirect("student_home")
+            try:
+                with transaction.atomic():
+                    user = User.objects.create_user(
+                        username=form.cleaned_data["student_id"],
+                        email=form.cleaned_data["email"],
+                        password=form.cleaned_data["password"],
+                        first_name=form.cleaned_data["name"],
+                    )
+            except IntegrityError:
+                # Someone registered the same Student ID a moment ago.
+                form.add_error("student_id", "This Student ID is already registered.")
+            else:
+                login(request, user)
+                return redirect("student_home")
     else:
         form = SignUpForm()
 
     return render(request, "accounts/signup.html", {"form": form})
+
+
+AVAILABILITY_LIMIT_PER_MINUTE = 60
+
+
+def _availability_rate_limited(request):
+    """Small per-IP limit so the live check cannot be used to list accounts quickly."""
+    key = "signup-check:" + request.META.get("REMOTE_ADDR", "unknown")
+    if cache.add(key, 1, 60):
+        return False
+    try:
+        return cache.incr(key) > AVAILABILITY_LIMIT_PER_MINUTE
+    except ValueError:  # the counter expired between the two calls
+        cache.set(key, 1, 60)
+        return False
+
+
+@never_cache
+@require_GET
+def signup_availability(request):
+    """Live "Available / Registered" answer for the sign-up form.
+
+    Looks at the real database every time (never a frontend guess). The sign-up
+    form re-checks on submit, so this endpoint is only feedback.
+        GET ?field=student_id|email&value=...
+        -> {"status": "empty" | "invalid" | "available" | "registered"}
+    """
+    field = request.GET.get("field", "")
+    value = request.GET.get("value", "").strip()
+    if field not in ("student_id", "email"):
+        return JsonResponse({"status": "error", "message": "Unknown field."}, status=400)
+    if not value:
+        return JsonResponse({"status": "empty"})
+    if _availability_rate_limited(request):
+        return JsonResponse({"status": "error", "message": "Too many checks. Please wait a moment."}, status=429)
+
+    if field == "email":
+        try:
+            validate_email(value)
+        except ValidationError:
+            return JsonResponse({"status": "invalid", "message": "Enter a valid email address."})
+        taken = email_taken(value)
+    else:
+        if len(normalize_student_id(value)) > 150:
+            return JsonResponse({"status": "invalid", "message": "Student ID is too long."})
+        taken = student_id_taken(value)
+    return JsonResponse({"status": "registered" if taken else "available"})
 
 
 def is_valid_facebook_url(url):
@@ -220,4 +280,6 @@ def admin_student_profile(request, student_id):
         "checkin_count": checkins.count(),
         "appointment_count": visible_appointments(request.user).filter(student=student).count(),
         "followup_count": visible_followups(request.user).filter(student=student).count(),
+        # This student's own matrix, shown directly under "Student records".
+        "student_matrix": analytics.build_student_matrix(request.user, student),
     })

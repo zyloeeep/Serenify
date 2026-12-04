@@ -3,6 +3,31 @@ from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.forms import AuthenticationForm
 
+STUDENT_ID_PLACEHOLDER = "024A-00000"  # example only, never a real account
+EMAIL_PLACEHOLDER = "example@gmail.com"  # example only, never a real account
+
+
+def normalize_student_id(value):
+    """The Student ID is stored (as the username) trimmed and lower-case."""
+    return (value or "").strip().lower()
+
+
+def normalize_email(value):
+    return (value or "").strip().lower()
+
+
+def student_id_taken(value):
+    """True when a real account already uses this Student ID (checks the database)."""
+    value = normalize_student_id(value)
+    return bool(value) and User.objects.filter(username__iexact=value).exists()
+
+
+def email_taken(value):
+    """True when a real account already uses this email (checks the database)."""
+    value = normalize_email(value)
+    return bool(value) and User.objects.filter(email__iexact=value).exists()
+
+
 INPUT_CLASSES = (
     "w-full h-[50px] px-[18px] rounded-[10px] border-[1.5px] border-ink "
     "font-form text-sm text-ink placeholder:text-ink/60 "
@@ -20,19 +45,22 @@ class SignUpForm(forms.Form):
     student_id = forms.CharField(
         max_length=150,
         widget=forms.TextInput(attrs={
-            "placeholder": "Enter your Student ID",
+            "placeholder": STUDENT_ID_PLACEHOLDER,
             "class": INPUT_CLASSES,
             "autocomplete": "off",
         }),
     )
     email = forms.EmailField(
         widget=forms.EmailInput(attrs={
-            "placeholder": "Enter your Email",
+            "placeholder": EMAIL_PLACEHOLDER,
             "class": INPUT_CLASSES,
             "autocomplete": "email",
         }),
     )
+    # strip=False: the login form does not strip either, so what is typed here is
+    # exactly what must be typed to log in.
     password = forms.CharField(
+        strip=False,
         widget=forms.PasswordInput(attrs={
             "placeholder": "Password",
             "class": INPUT_CLASSES,
@@ -40,6 +68,7 @@ class SignUpForm(forms.Form):
         }),
     )
     confirm_password = forms.CharField(
+        strip=False,
         widget=forms.PasswordInput(attrs={
             "placeholder": "Confirm Password",
             "class": INPUT_CLASSES,
@@ -51,14 +80,14 @@ class SignUpForm(forms.Form):
         return " ".join(self.cleaned_data["name"].split())
 
     def clean_student_id(self):
-        value = self.cleaned_data["student_id"].strip().lower()
-        if User.objects.filter(username__iexact=value).exists():
+        value = normalize_student_id(self.cleaned_data["student_id"])
+        if student_id_taken(value):
             raise forms.ValidationError("This Student ID is already registered.")
         return value
 
     def clean_email(self):
-        value = self.cleaned_data["email"].strip().lower()
-        if User.objects.filter(email__iexact=value).exists():
+        value = normalize_email(self.cleaned_data["email"])
+        if email_taken(value):
             raise forms.ValidationError("This email is already registered.")
         return value
 
@@ -70,8 +99,15 @@ class SignUpForm(forms.Form):
         if pw and confirm and pw != confirm:
             self.add_error("confirm_password", "Passwords do not match.")
         elif pw:
+            # Server-side rules (length, common/numeric, similarity to the other
+            # details, and upper/lower/number/special). Never frontend-only.
+            candidate = User(
+                username=cleaned.get("student_id") or "",
+                email=cleaned.get("email") or "",
+                first_name=cleaned.get("name") or "",
+            )
             try:
-                validate_password(pw)
+                validate_password(pw, user=candidate)
             except forms.ValidationError as e:
                 self.add_error("password", e)
         return cleaned

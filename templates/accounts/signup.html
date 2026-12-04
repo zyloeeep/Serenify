@@ -3,54 +3,90 @@
 
 {% block title %}Create Account{% endblock %}
 
-{% block auth_content %}
+{% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/password_toggle.css' %}">
+<link rel="stylesheet" href="{% static 'css/signup_validation.css' %}">
+{% endblock %}
+
+{% block auth_content %}
 <h2 class="mb-4 font-semibold text-2xl font-semibold text-ink md:mb-6 md:text-left md:font-sans md:text-3xl md:text-ink">Create Account</h2>
-<form method="post" action="{% url 'signup' %}" novalidate>
+<form method="post" action="{% url 'signup' %}" novalidate data-signup-form data-check-url="{% url 'signup_check' %}">
   {% csrf_token %}
 
   {% if form.non_field_errors %}
-    <p class="mb-4 text-xs text-red-600 md:mb-5">{{ form.non_field_errors }}</p>
+    <p class="su-error mb-4 md:mb-5">{{ form.non_field_errors }}</p>
   {% endif %}
 
-  <div class="mb-4 md:mb-5">
+  <div class="su-field">
+    <label for="{{ form.name.id_for_label }}" class="sr-only">Full name</label>
     {{ form.name }}
     {% for error in form.name.errors %}
-      <p class="mt-1.5 text-xs text-red-600">{{ error }}</p>
+      <p class="su-error">{{ error }}</p>
     {% endfor %}
   </div>
 
-  <div class="mb-4 md:mb-5">
+  <div class="su-field" data-field="student_id">
+    <label for="{{ form.student_id.id_for_label }}" class="sr-only">Student ID</label>
     {{ form.student_id }}
+    {% include "components/auth/field_status.html" with status_for="student_id" prompt="Enter your Student ID." %}
     {% for error in form.student_id.errors %}
-      <p class="mt-1.5 text-xs text-red-600">{{ error }}</p>
+      <p class="su-error" data-server-error>{{ error }}</p>
     {% endfor %}
   </div>
 
-  <div class="mb-4 md:mb-5">
+  <div class="su-field" data-field="email">
+    <label for="{{ form.email.id_for_label }}" class="sr-only">Email</label>
     {{ form.email }}
+    {% include "components/auth/field_status.html" with status_for="email" prompt="Enter your email address." %}
     {% for error in form.email.errors %}
-      <p class="mt-1.5 text-xs text-red-600">{{ error }}</p>
+      <p class="su-error" data-server-error>{{ error }}</p>
     {% endfor %}
   </div>
 
-  <div class="mb-4 md:mb-5">
-    <div class="password-field">
-      {{ form.password }}
-      {% include "components/auth/password_toggle.html" with target_id=form.password.id_for_label %}
+  {# ---------- Password ---------- #}
+  <div class="su-field" data-field="password">
+    <div class="su-label-row">
+      <label for="{{ form.password.id_for_label }}" class="su-label">Password <span aria-hidden="true">*</span></label>
+      {% include "components/auth/password_toggle_labeled.html" with target_id=form.password.id_for_label %}
     </div>
+    {{ form.password }}
+
+    <p class="su-rules-title" id="password-rules-title">Your password must include all of the following:</p>
+    <ul class="su-rules" id="password-rules" aria-labelledby="password-rules-title">
+      <li data-rule="length"><svg class="su-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg><span>At least 8 characters</span></li>
+      <li data-rule="upper"><svg class="su-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg><span>At least one uppercase letter</span></li>
+      <li data-rule="lower"><svg class="su-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg><span>At least one lowercase letter</span></li>
+      <li data-rule="number"><svg class="su-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg><span>At least one number</span></li>
+      <li data-rule="special"><svg class="su-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg><span>At least one special character (e.g. ~!@#$%^&amp;*)</span></li>
+    </ul>
+
+    <div class="su-strength" data-strength data-level="">
+      <div class="su-strength-head">
+        <span>Password strength</span>
+        <span class="su-strength-label" data-strength-label aria-live="polite">Enter a password</span>
+      </div>
+      <div class="su-strength-bar" aria-hidden="true"><span class="su-strength-fill"></span></div>
+    </div>
+
     {% for error in form.password.errors %}
-      <p class="mt-1.5 text-xs text-red-600">{{ error }}</p>
+      <p class="su-error" data-server-error>{{ error }}</p>
     {% endfor %}
   </div>
 
-  <div class="mb-4 md:mb-5">
-    <div class="password-field">
-      {{ form.confirm_password }}
-      {% include "components/auth/password_toggle.html" with target_id=form.confirm_password.id_for_label %}
+  {# ---------- Confirm password ---------- #}
+  <div class="su-field" data-field="confirm_password">
+    <div class="su-label-row">
+      <label for="{{ form.confirm_password.id_for_label }}" class="su-label">Confirm Password <span aria-hidden="true">*</span></label>
+      {% include "components/auth/password_toggle_labeled.html" with target_id=form.confirm_password.id_for_label %}
     </div>
+    {{ form.confirm_password }}
+    <p class="su-status is-neutral" data-status-for="confirm_password" role="status" aria-live="polite">
+      <svg class="su-icon su-icon--ok" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="m8 12.5 3 3 5-6"/></svg>
+      <svg class="su-icon su-icon--bad" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="m9 9 6 6M15 9l-6 6"/></svg>
+      <span data-status-text></span>
+    </p>
     {% for error in form.confirm_password.errors %}
-      <p class="mt-1.5 text-xs text-red-600">{{ error }}</p>
+      <p class="su-error" data-server-error>{{ error }}</p>
     {% endfor %}
   </div>
 
@@ -68,4 +104,5 @@
   </a>
 </div>
 <script src="{% static 'js/password_toggle.js' %}" defer></script>
+<script src="{% static 'js/signup_validation.js' %}" defer></script>
 {% endblock %}

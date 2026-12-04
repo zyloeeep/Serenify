@@ -1,0 +1,62 @@
+{# This student's own matrix, shown under "Student records". Expects `student_matrix` (checkins.analytics.build_student_matrix) and `student`. #}
+<section id="student-matrix" class="mt-6 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="student-matrix-title">
+  <h2 id="student-matrix-title" class="text-lg font-bold text-[#1f1f5c]">Student matrix</h2>
+  <p class="mt-1 text-sm text-gray-500">
+    Latest check-ins for {{ student.get_full_name|default:student.username }}, newest first.
+    Scores run from 1 to 5; higher means more positive self-reported wellbeing. They describe the student's own answers and are not diagnoses.
+  </p>
+
+  {% if student_matrix.has_checkins %}
+  <div class="table-scroll mt-4 overflow-x-auto" tabindex="0" role="region" aria-label="Student matrix (scrolls sideways on small screens)">
+    <table class="matrix-table w-full text-left text-[#1f1f5c]">
+      <thead>
+        <tr class="border-b border-gray-200 text-sm">
+          <th scope="col" class="matrix-sticky py-3 pr-4 font-bold">Category</th>
+          {% for col in student_matrix.columns %}
+          <th scope="col" class="py-3 pr-3 font-bold">
+            {{ col.label }}
+            <span class="block text-xs font-normal text-gray-500">{{ col.date|date:"M d, Y" }}</span>
+          </th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100">
+        {% for row in student_matrix.rows %}
+        <tr {% if row.is_overall %}class="bg-gray-50"{% endif %}>
+          <th scope="row" class="matrix-sticky py-3 pr-4 text-sm {% if row.is_overall %}font-bold{% else %}font-medium{% endif %}">{{ row.label }}</th>
+          {% for cell in row.cells %}
+          <td class="py-2 pr-3 align-top">
+            <a href="{% url 'admin_checkin_detail' cell.checkin.pk %}"
+               class="block rounded-xl px-3 py-2 text-sm transition hover:opacity-80
+                 {% if cell.value is None %}bg-gray-50 text-gray-500
+                 {% elif cell.band == 'high' %}bg-green-100 text-green-800
+                 {% elif cell.band == 'mid' %}bg-yellow-100 text-yellow-800
+                 {% else %}bg-red-100 text-red-800{% endif %}">
+              <span class="block text-base font-bold">
+                {% if cell.value is None %}
+                  <span title="{% if row.is_overall %}No scored answers in this check-in{% else %}Not asked in this check-in{% endif %}"
+                        aria-label="{% if row.is_overall %}No scored answers in this check-in{% else %}Not asked in this check-in{% endif %}">&mdash;</span>
+                {% else %}{{ cell.value|floatformat:1 }}{% endif %}
+              </span>
+              {% if cell.delta is not None %}
+              <span class="block text-xs font-semibold" title="Change since the previous check-in">
+                {% if cell.delta > 0 %}&#9650; +{{ cell.delta|floatformat:1 }}
+                {% elif cell.delta < 0 %}&#9660; {{ cell.delta|floatformat:1 }}
+                {% else %}&#9644; 0.0{% endif %}
+              </span>
+              {% endif %}
+            </a>
+          </td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="mt-4 rounded-xl border border-dashed border-gray-300 px-4 py-8 text-center">
+    <p class="font-semibold text-[#1f1f5c]">No check-ins to show yet</p>
+    <p class="mt-1 text-sm text-gray-500">This student's matrix will appear here once a completed check-in is available to you.</p>
+  </div>
+  {% endif %}
+</section>

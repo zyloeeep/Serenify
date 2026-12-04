@@ -1,0 +1,8 @@
+{% comment %} One-line live status under a sign-up field. Filled in by static/js/signup_validation.js.
+   Usage: {% include "components/auth/field_status.html" with status_for="student_id" prompt="Enter your Student ID." %}
+{% endcomment %}
+<p class="su-status is-neutral" data-status-for="{{ status_for }}" data-prompt="{{ prompt }}" role="status" aria-live="polite">
+  <svg class="su-icon su-icon--ok" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="m8 12.5 3 3 5-6"/></svg>
+  <svg class="su-icon su-icon--bad" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="m9 9 6 6M15 9l-6 6"/></svg>
+  <span data-status-text>{{ prompt }}</span>
+</p>

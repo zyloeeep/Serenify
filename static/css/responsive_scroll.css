@@ -1,0 +1,151 @@
+/* Responsive scrolling safeguards for the admin, counselor and student pages.
+   Kept separate from the compiled Tailwind output.css so it works without a rebuild.
+
+   Rules of thumb used here:
+   - The PAGE never grows sideways: the content column may shrink (min-width: 0).
+   - A wide table scrolls INSIDE its own .table-scroll box, with headers and rows
+     staying aligned because it is still one <table>.
+   - Nothing is hidden with overflow:hidden; everything stays reachable by
+     mouse wheel, trackpad, touch and keyboard (the box is focusable).
+*/
+
+/* Let the main column shrink inside the flex layout instead of pushing the page wider. */
+main {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+main > div,
+main section {
+  min-width: 0;
+  max-width: 100%;
+}
+main img,
+main canvas,
+main video {
+  max-width: 100%;
+}
+main pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* ----- Scrollable table box ----- */
+.table-scroll {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+.table-scroll:focus-visible {
+  outline: 2px solid var(--color-navy, #2e3a8f);
+  outline-offset: 2px;
+  border-radius: 0.5rem;
+}
+.table-scroll > table {
+  /* Columns keep their natural width; the box scrolls instead of cutting them off. */
+  border-collapse: collapse;
+}
+.table-scroll th,
+.table-scroll td {
+  vertical-align: top;
+}
+.table-scroll thead th {
+  white-space: nowrap;
+}
+
+/* ----- Student matrix ----- */
+.matrix-table {
+  min-width: 34rem;
+}
+.matrix-table td,
+.matrix-table thead th {
+  min-width: 7.5rem;
+  white-space: nowrap;
+}
+.matrix-table .matrix-sticky {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 9.5rem;
+  background-color: #ffffff;
+  box-shadow: 1px 0 0 #e5e7eb;
+}
+.matrix-table tr.bg-gray-50 > .matrix-sticky {
+  background-color: #f9fafb;
+}
+
+/* ----- Sidebar: reachable on short screens (the menu itself scrolls) ----- */
+#sidebar {
+  max-height: 100vh;
+  max-height: 100dvh;
+}
+
+/* ----- Notification panel never wider than the screen ----- */
+#notification-panel {
+  max-width: calc(100vw - 2rem);
+}
+
+/* ==========================================================================
+   Phones and small tablets: list tables turn into stacked cards (one card per
+   row, each value labelled by its column name from the data-label attribute),
+   so nothing is cut off and no sideways scrolling is needed.
+   ========================================================================== */
+@media (max-width: 767px) {
+  .responsive-table,
+  .responsive-table tbody,
+  .responsive-table tr,
+  .responsive-table td {
+    display: block;
+    width: 100%;
+    min-width: 0 !important;
+    max-width: none !important;
+  }
+  /* Column headings are replaced by the labels inside each card (still read by screen readers). */
+  .responsive-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .responsive-table tr {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .responsive-table tbody tr:last-child { border-bottom: 0; }
+  .responsive-table td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.35rem 0 !important;
+    text-align: right !important;
+    overflow-wrap: anywhere;
+  }
+  .responsive-table td::before {
+    content: attr(data-label);
+    flex: none;
+    max-width: 45%;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-align: left;
+    color: #1f1f5c;
+  }
+  .responsive-table td > * { min-width: 0; }
+  /* "No results" rows */
+  .responsive-table td[colspan] { display: block; text-align: center !important; }
+  .responsive-table td[colspan]::before { content: none; }
+
+  /* The table box itself no longer needs to scroll sideways. */
+  .table-scroll:has(> .responsive-table) { overflow-x: visible; }
+}
+
+/* Less wasted space on phones: the page, then the cards, use the full width. */
+@media (max-width: 639px) {
+  main > .max-w-6xl { padding-left: 0; padding-right: 0; }
+  main section.rounded-2xl { padding: 1rem; }
+}
