@@ -1,75 +1,157 @@
+
 {% extends "base.html" %}
 {% load static motivation_tags %}
-{% block content %}
-<div class="max-w-6xl px-4 py-6 sm:px-8 lg:px-12 lg:py-10">
 
-  {# Greeting banner with the Serenify mascot family #}
+{% block content %}
+<div class="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 lg:px-10 lg:py-8">
+
+  <!-- Welcome Banner -->
   <div class="sx-hero">
     <div class="sx-hero-text">
       <h1 class="break-words text-2xl font-bold text-[#1f1f5c] sm:text-3xl">
         Good Day, {{ user.first_name|default:user.username }}!
       </h1>
 
-      <p class="mt-1 text-base text-[#1f1f5c] sm:text-lg">
+      <p class="mt-2 text-sm text-[#1f1f5c]/80 sm:text-lg">
         Take a moment to check in with yourself.
       </p>
     </div>
-    <img class="sx-hero-art" src="{% static 'images/mascots/family.svg' %}" alt="">
+
+    <img
+      class="sx-hero-art"
+      src="{% static 'images/mascots/family.svg' %}"
+      alt=""
+    >
   </div>
 
-  {% login_quote %}
+  <!-- Daily Motivation -->
+  <div class="mt-6">
+    {% login_quote %}
+  </div>
 
-  <section class="sx-panel mt-8 p-5 sm:p-6">
+  <!-- Mood Check-in -->
+  <section class="sx-panel mt-7 p-5 sm:p-7 lg:p-8">
 
-    <h2 class="text-lg font-bold text-[#1f1f5c]">How are you feeling today?</h2>
+    <div class="text-center sm:text-left">
+      <h2 class="text-lg font-bold text-[#1f1f5c] sm:text-xl">
+        How are you feeling today?
+      </h2>
 
-    <div class="sx-mood-row mt-6" id="mood-picker">
+      <p class="mt-1 text-sm text-[#68678e]">
+        Choose the mood that best describes how you feel.
+      </p>
+    </div>
+
+    <div class="sx-mood-row mt-7" id="mood-picker">
       {% for mood in moods %}
-      <button type="button" data-mood="{{ mood.key }}" style="--c: {{ mood.color }};" aria-pressed="false"
-        class="mood-btn sx-mood group flex flex-col items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1f1f5c]">
+      <button
+        type="button"
+        data-mood="{{ mood.key }}"
+        style="--c: {{ mood.color }};"
+        aria-pressed="false"
+        class="mood-btn sx-mood group flex flex-col items-center gap-3 rounded-2xl p-2 transition-all duration-200 hover:-translate-y-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8a6ae0]"
+      >
         <span class="mood-icon sx-mood-icon">
           <img src="{% static mood.img %}" alt="">
         </span>
-        <span class="mood-label text-xs font-semibold text-[#1f1f5c] sm:text-sm">{{ mood.label }}</span>
+
+        <span class="mood-label text-xs font-semibold text-[#1f1f5c] sm:text-sm">
+          {{ mood.label }}
+        </span>
       </button>
       {% endfor %}
     </div>
 
     <div class="mt-8 flex justify-center">
-      <a href="{% url 'check_in' %}"
-        class="sx-btn w-full px-6 py-3 text-base sm:w-auto sm:px-16">
+      <a
+        href="{% url 'check_in' %}"
+        class="sx-btn w-full px-6 py-3 text-center text-sm sm:w-auto sm:min-w-64 sm:px-10 sm:text-base"
+      >
         Take Mental Health Check In
       </a>
     </div>
 
   </section>
 
-  <h2 class="mt-10 text-lg font-bold text-[#1f1f5c]">Quick Actions</h2>
+  <!-- Quick Actions -->
+  <section class="mt-9">
 
-  <div class="mt-4 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="mb-4">
+      <h2 class="text-lg font-bold text-[#1f1f5c] sm:text-xl">
+        Quick Actions
+      </h2>
 
-    <a href="{% url 'check_in' %}"
-      class="sx-action sx-tone-lavender rounded-2xl p-5 text-center shadow-sm hover:shadow-md sm:p-6">
-      <img src="{% static 'icons/actions/headphone.svg' %}" alt="" class="mx-auto h-12 w-12">
-      <p class="mt-3 text-lg font-bold text-[#1f1f5c]">Book an Appointment</p>
-      <p class="mt-2 text-sm text-[#1f1f5c]">Choose a time that works best for you, and we'll handle the rest.</p>
-    </a>
+      <p class="mt-1 text-sm text-[#68678e]">
+        Explore the tools and support available for you.
+      </p>
+    </div>
 
-    <a href="{% url 'appointments' %}"
-      class="sx-action sx-tone-pink rounded-2xl p-5 text-center shadow-sm hover:shadow-md sm:p-6">
-      <img src="{% static 'icons/actions/history.svg' %}" alt="" class="mx-auto h-12 w-12">
-      <p class="mt-3 text-lg font-bold text-[#1f1f5c]">View My History</p>
-      <p class="mt-2 text-sm text-[#1f1f5c]">Check your past appointments, notes, and activity in one place.</p>
-    </a>
+    <div class="grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">
 
-    <a href="{% url 'resources' %}"
-      class="sx-action sx-tone-mint rounded-2xl p-5 text-center shadow-sm hover:shadow-md sm:p-6">
-      <img src="{% static 'icons/actions/files.svg' %}" alt="" class="mx-auto h-12 w-12">
-      <p class="mt-3 text-lg font-bold text-[#1f1f5c]">Helpful Resources</p>
-      <p class="mt-2 text-sm text-[#1f1f5c]">Access guides, FAQs, and useful links to get the support you need.</p>
-    </a>
+      <!-- Appointment -->
+      <a
+        href="{% url 'check_in' %}"
+        class="sx-action sx-tone-lavender flex h-full flex-col items-center rounded-2xl p-6 text-center shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-md"
+      >
+        <img
+          src="{% static 'icons/actions/headphone.svg' %}"
+          alt=""
+          class="h-12 w-12 shrink-0"
+        >
 
-  </div>
+        <p class="mt-4 text-base font-bold text-[#1f1f5c] sm:text-lg">
+          Book an Appointment
+        </p>
+
+        <p class="mt-2 text-sm leading-relaxed text-[#1f1f5c]/80">
+          Choose a time that works best for you, and we'll handle the rest.
+        </p>
+      </a>
+
+      <!-- History -->
+      <a
+        href="{% url 'appointments' %}"
+        class="sx-action sx-tone-pink flex h-full flex-col items-center rounded-2xl p-6 text-center shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-md"
+      >
+        <img
+          src="{% static 'icons/actions/history.svg' %}"
+          alt=""
+          class="h-12 w-12 shrink-0"
+        >
+
+        <p class="mt-4 text-base font-bold text-[#1f1f5c] sm:text-lg">
+          View My History
+        </p>
+
+        <p class="mt-2 text-sm leading-relaxed text-[#1f1f5c]/80">
+          Check your past appointments, notes, and activity in one place.
+        </p>
+      </a>
+
+      <!-- Resources -->
+      <a
+        href="{% url 'resources' %}"
+        class="sx-action sx-tone-mint flex h-full flex-col items-center rounded-2xl p-6 text-center shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-md"
+      >
+        <img
+          src="{% static 'icons/actions/files.svg' %}"
+          alt=""
+          class="h-12 w-12 shrink-0"
+        >
+
+        <p class="mt-4 text-base font-bold text-[#1f1f5c] sm:text-lg">
+          Helpful Resources
+        </p>
+
+        <p class="mt-2 text-sm leading-relaxed text-[#1f1f5c]/80">
+          Access guides, FAQs, and useful links to get the support you need.
+        </p>
+      </a>
+
+    </div>
+  </section>
+
 </div>
+
 <script src="{% static 'js/student/student_home.js' %}"></script>
 {% endblock %}

@@ -1,60 +1,156 @@
+
 {% extends "base.html" %}
 {% load static %}
 
 {% block content %}
-<div class="max-w-6xl px-4 py-6 sm:px-8 lg:px-12 lg:py-10">
+<div class="mx-auto w-full max-w-5xl px-4 py-6 sm:px-8 lg:px-10 lg:py-8">
 
-  <h1 class="text-2xl font-bold text-[#1f1f5c] sm:text-3xl">Check-In History</h1>
-  <p class="mt-1 text-base text-[#1f1f5c] sm:text-lg">
-    Your past check-ins. Only you can see these records.
-  </p>
+    <!-- Page Header -->
+    <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+            <span class="inline-flex items-center rounded-full bg-[#eeeaff] px-3 py-1 text-xs font-bold tracking-wide text-[#7560bd]">
+                YOUR WELLNESS JOURNEY
+            </span>
 
-  <section class="mt-8 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
-    <div class="table-scroll overflow-x-auto" tabindex="0" role="region" aria-label="Table (scrolls sideways on small screens)">
-      <table class="responsive-table w-full text-left text-[#1f1f5c]">
-        <thead>
-          <tr class="border-b border-gray-200 text-base">
-            <th class="py-3 pr-4 font-bold">Date and time</th>
-            <th class="py-3 pr-4 font-bold">Questions</th>
-            <th class="py-3 pr-4 font-bold">Status</th>
-            <th class="py-3 pr-4 font-bold">Details</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-gray-100">
-          {% for c in page %}
-          <tr class="text-sm">
-            <td data-label="Date and time" class="py-3 pr-4 font-medium">{{ c.completed_at|date:"M d, Y g:i A" }}</td>
-            <td data-label="Questions" class="py-3 pr-4 text-gray-600">{{ c.items.count }}</td>
-            <td data-label="Status" class="py-3 pr-4">
-              <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">Completed</span>
-            </td>
-            <td data-label="Details" class="py-3 pr-4">
-              <a href="{% url 'checkin_history_detail' c.pk %}" class="font-semibold underline">View answers</a>
-            </td>
-          </tr>
-          {% empty %}
-          <tr>
-            <td colspan="4" class="py-8 text-center text-sm text-gray-500">
-              You have no completed check-ins yet.
-              <a href="{% url 'check_in' %}" class="font-semibold text-[#1f1f5c] underline">Start your first check-in</a>
-            </td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+            <h1 class="mt-3 text-2xl font-bold text-[#2e3a8f] sm:text-3xl">
+                Check-In History
+            </h1>
+
+            <p class="mt-2 max-w-2xl text-sm leading-relaxed text-[#68678e] sm:text-base">
+                Your past check-ins. Only you can see these records.
+            </p>
+        </div>
+        <div><a href="{% url 'check_in' %}"
+           class="sx-btn mt-3 inline-flex items-center justify-center gap-2 px-5 py-3 text-sm sm:mt-0">
+            <span class="text-lg leading-none">+</span>
+            New Check-In
+        </a></div>
+        
     </div>
 
-    {% if page.has_other_pages %}
-    <div class="mt-4 flex items-center justify-between text-sm text-[#1f1f5c]">
-      {% if page.has_previous %}
-        <a href="?page={{ page.previous_page_number }}" class="font-semibold underline">Previous</a>
-      {% else %}<span></span>{% endif %}
-      <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
-      {% if page.has_next %}
-        <a href="?page={{ page.next_page_number }}" class="font-semibold underline">Next</a>
-      {% else %}<span></span>{% endif %}
-    </div>
-    {% endif %}
-  </section>
+    <!-- History Card -->
+    <section class="sx-panel mt-8 overflow-hidden p-4 sm:p-6 lg:p-7">
+
+        <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h2 class="text-lg font-bold text-[#2e3a8f]">
+                    Previous Records
+                </h2>
+                <p class="mt-1 text-sm text-[#8886a8]">
+                    Review your completed check-ins.
+                </p>
+            </div>
+
+            <span class="rounded-full bg-[#f1edff] px-3 py-1.5 text-xs font-semibold text-[#7560bd]">
+                Check-In Records
+            </span>
+        </div>
+
+        <div class="table-scroll overflow-x-auto rounded-2xl border-[#ebe8f7]"
+             tabindex="0"
+             role="region"
+             aria-label="Check-in history table, scrolls sideways on small screens">
+
+            <table class="responsive-table w-full text-left text-[#2e3a8f]">
+                <thead>
+                    <tr class="border-b border-[#e9e5f6] bg-[#f7f5ff] text-sm">
+                        <th class="px-4 py-4 font-bold">Date and time</th>
+                        <th class="px-4 py-4 font-bold">Questions</th>
+                        <th class="px-4 py-4 font-bold">Status</th>
+                        <th class="px-4 py-4 font-bold">Details</th>
+                    </tr>
+                </thead>
+
+                <tbody class="divide-y divide-[#f0eef8]">
+                    {% for c in page %}
+                    <tr class="text-sm transition-colors duration-200 hover:bg-[#faf9ff]">
+                        <td data-label="Date and time"
+                            class="px-4 py-4 font-semibold text-[#454477]">
+                            {{ c.completed_at|date:"M d, Y g:i A" }}
+                        </td>
+
+                        <td data-label="Questions"
+                            class="px-4 py-4 text-[#77749b]">
+                            {{ c.items.count }}
+                        </td>
+
+                        <td data-label="Status" class="px-4 py-4">
+                            <span class="inline-flex items-center gap-1.5 rounded-full bg-[#e5f8ef] px-3 py-1.5 text-xs font-bold text-[#27845b]">
+                                <span class="size-1.5 rounded-full bg-[#45bd83]"></span>
+                                Completed
+                            </span>
+                        </td>
+
+                        <td data-label="Details" class="px-4 py-4">
+                            <a href="{% url 'checkin_history_detail' c.pk %}"
+                               class="inline-flex items-center gap-2 rounded-xl bg-[#eeeaff] px-3.5 py-2 font-bold text-[#6552b0] transition-all duration-200 hover:bg-[#e2dcff] hover:shadow-sm">
+                                View Answers
+                                <span aria-hidden="true">→</span>
+                            </a>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="px-4 py-12 text-center">
+                            <div class="mx-auto flex max-w-sm flex-col items-center">
+                                <div class="flex size-16 items-center justify-center rounded-2xl bg-[#f1edff] text-3xl">
+                                    <span aria-hidden="true">♡</span>
+                                </div>
+
+                                <h3 class="mt-4 text-base font-bold text-[#454477]">
+                                    No Check-In Records Yet
+                                </h3>
+
+                                <p class="mt-2 text-sm leading-relaxed text-[#858ba5]">
+                                    You have no completed check-ins yet.
+                                </p>
+
+                                <a href="{% url 'check_in' %}"
+                                   class="sx-btn mt-5 px-6 py-2.5 text-sm">
+                                    Start Your First Check-In
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if page.has_other_pages %}
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#eeeaf8] pt-5 text-sm text-[#68678e]">
+
+            {% if page.has_previous %}
+            <a href="?page={{ page.previous_page_number }}"
+               class="rounded-xl border border-[#e7e2f6] bg-white px-4 py-2.5 font-semibold text-[#6552b0] transition-colors hover:bg-[#f3f0ff]">
+                ← Previous
+            </a>
+            {% else %}
+            <span class="rounded-xl border border-transparent px-4 py-2.5 text-[#b5b2ca]">
+                ← Previous
+            </span>
+            {% endif %}
+
+            <span class="rounded-full bg-[#f3f0ff] px-4 py-2 text-xs font-bold text-[#6552b0]">
+                Page {{ page.number }} of {{ page.paginator.num_pages }}
+            </span>
+
+            {% if page.has_next %}
+            <a href="?page={{ page.next_page_number }}"
+               class="rounded-xl border border-[#e7e2f6] bg-white px-4 py-2.5 font-semibold text-[#6552b0] transition-colors hover:bg-[#f3f0ff]">
+                Next →
+            </a>
+            {% else %}
+            <span class="rounded-xl border border-transparent px-4 py-2.5 text-[#b5b2ca]">
+                Next →
+            </span>
+            {% endif %}
+
+        </div>
+        {% endif %}
+
+    </section>
 </div>
 {% endblock %}

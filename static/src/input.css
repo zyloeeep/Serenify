@@ -236,3 +236,168 @@
 
 /* Keep Tailwind's "hidden" working on sx- components (JS toggles it). */
 .sx-quote-card.hidden, .sx-panel.hidden, .sx-hero.hidden { display: none; }
+
+
+/* ==========================================================================
+   SERENIFY UI REFINEMENT - PHASE 1
+   Preserve the original pastel design and improve consistency.
+   ========================================================================== */
+
+:root {
+  --sx-surface: #ffffff;
+  --sx-border: rgba(185, 160, 255, 0.28);
+  --sx-shadow: 0 16px 38px -24px rgba(37, 40, 94, 0.30);
+  --sx-shadow-hover: 0 20px 42px -22px rgba(46, 58, 143, 0.36);
+  --sx-radius-lg: 1.75rem;
+  --sx-radius-md: 1.25rem;
+}
+
+/* HERO BANNER */
+.sx-hero {
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: var(--sx-radius-lg);
+  padding: clamp(1.35rem, 3vw, 2.25rem);
+  box-shadow: var(--sx-shadow);
+}
+
+.sx-hero-text h1 {
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+}
+
+.sx-hero-text p {
+  line-height: 1.55;
+}
+
+.sx-hero-art {
+  max-height: 11rem;
+  object-fit: contain;
+}
+
+/* MAIN PANELS */
+.sx-panel {
+  border: 1px solid var(--sx-border);
+  border-radius: var(--sx-radius-lg);
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #fcfaff 100%
+  );
+  box-shadow: var(--sx-shadow);
+}
+
+/* BUTTONS */
+.sx-btn,
+.sx-btn-soft {
+  min-height: 2.875rem;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.sx-btn:focus-visible,
+.sx-btn-soft:focus-visible,
+.sx-action:focus-visible,
+.sx-mood:focus-visible {
+  outline: 3px solid rgba(138, 106, 224, 0.55);
+  outline-offset: 3px;
+}
+
+.sx-btn:hover,
+.sx-btn-soft:hover {
+  box-shadow: var(--sx-shadow-hover);
+}
+
+/* QUICK ACTION CARDS */
+.sx-action {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  border-radius: var(--sx-radius-md);
+  box-shadow: 0 10px 26px -20px rgba(37, 40, 94, 0.42);
+  text-decoration: none;
+}
+
+.sx-action:hover {
+  box-shadow: var(--sx-shadow-hover);
+}
+
+.sx-action p {
+  max-width: 30rem;
+  line-height: 1.55;
+}
+
+/* QUOTE CARDS */
+.sx-quote-card {
+  border-radius: var(--sx-radius-lg);
+  box-shadow: var(--sx-shadow);
+}
+
+.sx-quote-text {
+  text-wrap: pretty;
+}
+
+.sx-quote-note {
+  line-height: 1.6;
+}
+
+/* MOOD SELECTOR */
+.sx-mood {
+  min-width: 4.75rem;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mood-label {
+  line-height: 1.35;
+}
+
+/* SECTION BANNERS */
+.sx-section-banner {
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  border-radius: var(--sx-radius-lg);
+  box-shadow: 0 12px 30px -24px rgba(37, 40, 94, 0.28);
+}
+
+/* SMOOTH INTERACTIONS */
+@media (prefers-reduced-motion: no-preference) {
+  .sx-action,
+  .sx-panel,
+  .sx-btn,
+  .sx-btn-soft {
+    transition:
+      transform 180ms ease,
+      box-shadow 180ms ease,
+      background-color 180ms ease,
+      filter 180ms ease;
+  }
+}
+
+/* MOBILE RESPONSIVENESS */
+@media (max-width: 639px) {
+  .sx-hero,
+  .sx-quote-card {
+    border-radius: 1.35rem;
+  }
+
+  .sx-hero-art {
+    max-width: 14rem;
+    max-height: 8.5rem;
+  }
+
+  .sx-quote-card {
+    padding: 1.25rem;
+  }
+
+  .sx-quote-art {
+    width: 7rem;
+  }
+
+  .sx-panel {
+    border-radius: 1.35rem;
+  }
+}

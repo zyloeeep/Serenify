@@ -1,15 +1,61 @@
+
 {% extends "base.html" %}
 {% load static %}
 
 {% block content %}
-<div class="px-12 py-10 max-w-5xl">
+<div class="mx-auto w-full max-w-5xl px-4 py-6 sm:px-8 lg:px-10 lg:py-8">
 
-<h1 class="text-3xl font-bold text-[#1f1f5c]">Mental Health Resources</h1>
+    <!-- Page Header -->
+    <div class="relative overflow-hidden rounded-3xl border border-[#e9e3fa] bg-gradient-to-br from-[#f0edff] via-[#faf7ff] to-[#fff0f5] p-5 shadow-sm sm:p-7">
 
-{# Motivational quotes (random on every load). Component: components/motivation/resources_quotes.html #}
-{% include "components/motivation/resources_quotes.html" %}
+        <div class="relative z-10 max-w-2xl">
+            <span class="mb-4 inline-flex rounded-full border border-[#dcd5f0] bg-white/80 px-3 py-1.5 text-xs font-bold tracking-wide text-[#7560bd]">
+                YOUR WELLNESS CORNER
+            </span>
 
-{# ADD THE MAIN RESOURCES CONTENT BELOW THIS LINE (articles, videos, links, ...). #}
+            <h1 class="text-2xl font-bold text-[#1f1f5c] sm:text-3xl">
+                Mental Health Resources
+            </h1>
+
+            <p class="mt-2 text-sm leading-relaxed text-[#68678e] sm:text-base">
+                Explore helpful reminders, guides, and resources that can support
+                your emotional well-being and everyday journey.
+            </p>
+        </div>
+
+        <!-- Decorative Accent -->
+        <div class="pointer-events-none absolute -right-8 -top-10 size-40 rounded-full bg-[#b9a0ff]/15 blur-2xl"></div>
+        <div class="pointer-events-none absolute -bottom-12 right-20 size-36 rounded-full bg-[#ff9ec8]/20 blur-2xl"></div>
+
+        <div class="pointer-events-none absolute bottom-4 right-5 hidden text-6xl text-[#b9a0ff]/30 sm:block">
+            ♡
+        </div>
+    </div>
+
+    <!-- Motivational Quotes -->
+    <section class="mt-8">
+        {% include "components/motivation/resources_quotes.html" %}
+    </section>
+
+    <!-- Future Resources Content -->
+    <section class="mt-8 rounded-3xl border border-dashed border-[#dcd5f0] bg-[#faf9ff] p-6 text-center sm:p-8">
+
+        <div class="mx-auto flex size-14 items-center justify-center rounded-2xl bg-[#eeeaff] text-3xl text-[#8a6ae0]">
+            ♡
+        </div>
+
+        <h2 class="mt-4 text-lg font-bold text-[#454477]">
+            Your Wellness Space
+        </h2>
+            <img
+      class="sx-hero-art"
+      src="{% static 'images/mascots/family.svg' %}"
+      alt=""
+    >
+        <p class="mt-2 text-sm text-[#68678e]">
+            "Your safe space matters. Every feeling has a place, every story deserves to be heard, and every step toward healing matters."
+        </p>
+    </section>
 
 </div>
 {% endblock %}

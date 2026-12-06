@@ -1,291 +1,434 @@
+
 {% extends "base.html" %}
 {% load static %}
 
 {% block content %}
-<div class="px-4 py-6 sm:px-8 lg:px-12 lg:py-10 max-w-6xl">
+<div class="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 lg:px-10 lg:py-8">
 
-  <h1 class="text-2xl sm:text-3xl font-bold text-[#1f1f5c]">Book an Appointment</h1>
-  <p class="text-base sm:text-lg text-[#1f1f5c] mt-1">Choose a date, time, and counselor that works best for you.</p>
+    <!-- Page Header -->
+    <div class="rounded-3xl border border-[#e9e3fa] bg-gradient-to-br from-[#f0edff] via-[#faf7ff] to-[#fff0f5] p-5 shadow-sm sm:p-7">
+        <span class="inline-flex rounded-full bg-white/80 px-3 py-1.5 text-xs font-bold tracking-wide text-[#7560bd]">
+            STUDENT WELLNESS
+        </span>
 
-  {# ---------- Alerts ---------- #}
-  {% for message in messages %}
-    <div data-alert role="alert"
-         class="mt-6 flex items-start gap-4 overflow-hidden rounded-2xl border bg-white p-4 shadow-lg transition-all duration-500
-                {% if message.tags == 'error' %}border-red-200 border-l-8 border-l-red-500{% else %}border-green-200 border-l-8 border-l-green-500{% endif %}">
-      <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full
-                  {% if message.tags == 'error' %}bg-red-100 text-red-600{% else %}bg-green-100 text-green-600{% endif %}">
-        {% if message.tags == 'error' %}
-          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4m0 4h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>
-        {% else %}
-          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
-        {% endif %}
-      </div>
-      <div class="min-w-0 flex-1">
-        <p class="font-bold text-[#1f1f5c]">
-          {% if message.tags == 'error' %}Something went wrong{% else %}Success!{% endif %}
+        <h1 class="mt-4 text-2xl font-bold text-[#2e3a8f] sm:text-3xl">
+            Book an Appointment
+        </h1>
+
+        <p class="mt-2 max-w-2xl text-sm leading-relaxed text-[#68678e] sm:text-base">
+            Choose a date, time, and counselor that works best for you.
         </p>
-        <p class="text-sm text-gray-600">{{ message }}</p>
-      </div>
-      <button type="button" aria-label="Dismiss" data-alert-close
-              class="rounded-full p-1 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700">
-        <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z"/></svg>
-      </button>
     </div>
-  {% endfor %}
 
-  {% if form.non_field_errors %}
-    <div class="mt-6 rounded-xl bg-red-50 border border-red-200 text-red-700 px-4 py-3">
-      {% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}
-    </div>
-  {% endif %}
+    <!-- Alerts -->
+    {% for message in messages %}
+    <div data-alert role="alert"
+         class="mt-6 flex items-start gap-4 overflow-hidden rounded-2xl border bg-white p-4 shadow-sm transition-all duration-500
+         {% if message.tags == 'error' %}border-red-200 border-l-4 border-l-red-500{% else %}border-[#c8edda] border-l-4 border-l-[#45bd83]{% endif %}">
 
-  {# ---------- Appointment access (decided by the counselor's review) ---------- #}
-  {% if checkin_restricted %}
-    <div role="alert" class="mt-6 flex flex-col gap-4 rounded-2xl border border-amber-200 border-l-8 border-l-amber-500 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-      <div class="min-w-0">
-        {% if checkin_status.state == 'none' %}
-          <p class="font-bold text-[#1f1f5c]">You can't book an appointment yet</p>
-          <p class="mt-1 text-sm text-gray-600">
-            Please complete your mental health check-in first. Your counselor will review your
-            answers and decide whether an appointment is needed.
-          </p>
-        {% elif checkin_status.state == 'under_review' %}
-          <p class="font-bold text-[#1f1f5c]">Your check-in is under review</p>
-          <p class="mt-1 text-sm text-gray-600">
-            Thank you for completing your check-in on {{ checkin_status.last_completed|date:"M d, Y g:i A" }}.
-            Your counselor will review your answers and decide whether an appointment is needed.
-            You will be able to book here once it is approved.
-          </p>
-        {% elif checkin_status.state == 'declined' %}
-          <p class="font-bold text-[#1f1f5c]">No appointment needed right now</p>
-          <p class="mt-1 text-sm text-gray-600">
-            Your counselor reviewed your latest check-in and an appointment is not needed right now.
-            If your situation changes, you can complete a new check-in.
-          </p>
-        {% else %}
-          <p class="font-bold text-[#1f1f5c]">Appointments are paused</p>
-          <p class="mt-1 text-sm text-gray-600">
-            Your required mental health check-in has not been completed within the 5-day period.
-            Please complete your check-in to regain access to the appointment feature.
-          </p>
-        {% endif %}
-      </div>
-      {% if checkin_status.state == 'none' %}
-        <a href="{% url 'check_in' %}" class="shrink-0 rounded-xl bg-[#1f1f5c] px-6 py-3 text-center font-semibold text-white transition hover:opacity-90">Start Check-In</a>
-      {% elif checkin_status.state == 'declined' %}
-        <a href="{% url 'check_in' %}" class="shrink-0 rounded-xl bg-[#1f1f5c] px-6 py-3 text-center font-semibold text-white transition hover:opacity-90">Start a New Check-In</a>
-      {% elif checkin_status.state == 'overdue' %}
-        <a href="{% url 'check_in' %}" class="shrink-0 rounded-xl bg-[#1f1f5c] px-6 py-3 text-center font-semibold text-white transition hover:opacity-90">Go to Check-In</a>
-      {% endif %}
-    </div>
-  {% elif checkin_status %}
-    <div role="status" class="mt-6 rounded-2xl border border-blue-200 border-l-8 border-l-blue-500 bg-white p-5 shadow-sm">
-      <p class="font-bold text-[#1f1f5c]">You can book until {{ checkin_status.access_until|date:"M d, Y g:i A" }}</p>
-      <p class="mt-1 text-sm text-gray-600">
-        Your counselor reviewed your check-in and allowed appointment booking.
-      </p>
-    </div>
-  {% endif %}
-
-  {# ================= LAYOUT: left = steps, right = summary + upcoming ================= #}
-  <div class="mt-8 grid gap-6 lg:grid-cols-3 lg:items-start">
-
-    {# ================= LEFT: booking form ================= #}
-    {% if not checkin_restricted %}
-    <form method="post" id="appointment-form" data-slots-url="{% url 'appointment_slots' %}"
-          data-today="{{ today }}" data-date="{{ form.date.value|default:'' }}" data-time="{{ form.time.value|default:'' }}"
-          class="lg:col-span-2 space-y-6">
-      {% csrf_token %}
-      <input type="hidden" name="date" id="id_date" value="{{ form.date.value|default:'' }}">
-      <input type="hidden" name="time" id="id_time" value="{{ form.time.value|default:'' }}">
-
-      {# ---- Step 1: Counselor ---- #}
-      <section class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-sm">
-        <div class="flex items-center gap-3 mb-4">
-          <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#1f1f5c] text-sm font-bold text-white">1</span>
-          <h2 class="text-lg font-bold text-[#1f1f5c]">Select a counselor</h2>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {% for c in counselors %}
-          <label class="cursor-pointer">
-            <input type="radio" name="counselor" value="{{ c.pk }}" required
-                   data-name="{{ c.get_full_name|default:c.username }}"
-                   class="peer sr-only"
-                   {% if form.counselor.value|stringformat:"s" == c.pk|stringformat:"s" %}checked{% endif %}>
-            <div class="flex items-center gap-3 rounded-xl border-2 border-gray-200 p-3 transition
-                        hover:border-[#1f1f5c]/40
-                        peer-checked:border-[#1f1f5c] peer-checked:bg-[#1f1f5c]/5
-                        peer-focus-visible:ring-2 peer-focus-visible:ring-[#1f1f5c]">
-              <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#1f1f5c] font-bold text-white">
-                {{ c.get_full_name|default:c.username|slice:":1"|upper }}
-              </div>
-              <div class="min-w-0">
-                <p class="truncate font-semibold text-[#1f1f5c]">{{ c.get_full_name|default:c.username }}</p>
-                <p class="text-xs text-gray-500">Mental Health Counselor</p>
-              </div>
-            </div>
-          </label>
-          {% empty %}
-            <p class="text-sm text-gray-500">No counselors are available right now.</p>
-          {% endfor %}
-        </div>
-        {% for e in form.counselor.errors %}<p class="text-sm text-red-600 mt-2">{{ e }}</p>{% endfor %}
-      </section>
-
-      {# ---- Step 2: Date & time ---- #}
-      <section class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-sm">
-        <div class="flex items-center gap-3 mb-4">
-          <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#1f1f5c] text-sm font-bold text-white">2</span>
-          <h2 class="text-lg font-bold text-[#1f1f5c]">Pick a date and time</h2>
+        <div class="flex size-11 shrink-0 items-center justify-center rounded-xl
+                    {% if message.tags == 'error' %}bg-red-50 text-red-600{% else %}bg-[#e5f8ef] text-[#27845b]{% endif %}">
+            {% if message.tags == 'error' %}
+            <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 9v4m0 4h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/>
+            </svg>
+            {% else %}
+            <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 13l4 4L19 7"/>
+            </svg>
+            {% endif %}
         </div>
 
-        <div class="grid gap-6 md:grid-cols-2">
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <button type="button" id="cal-prev" aria-label="Previous month"
-                      class="flex h-9 w-9 items-center justify-center rounded-full text-[#1f1f5c] transition hover:bg-[#1f1f5c]/10 disabled:opacity-30 disabled:hover:bg-transparent">
-                <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M12.79 5.23a.75.75 0 01-.02 1.06L8.832 10l3.938 3.71a.75.75 0 11-1.04 1.08l-4.5-4.25a.75.75 0 010-1.08l4.5-4.25a.75.75 0 011.06.02z" clip-rule="evenodd"/></svg>
-              </button>
-              <p id="cal-title" class="font-bold text-[#1f1f5c]"></p>
-              <button type="button" id="cal-next" aria-label="Next month"
-                      class="flex h-9 w-9 items-center justify-center rounded-full text-[#1f1f5c] transition hover:bg-[#1f1f5c]/10 disabled:opacity-30 disabled:hover:bg-transparent">
-                <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd"/></svg>
-              </button>
-            </div>
-            <div class="grid grid-cols-7 gap-1 mb-1 text-center text-xs font-semibold uppercase text-gray-400">
-              <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
-            </div>
-            <div id="cal-grid" class="grid grid-cols-7 gap-1"></div>
-            {% for e in form.date.errors %}<p class="text-sm text-red-600 mt-2">{{ e }}</p>{% endfor %}
-          </div>
-
-          <div>
-            <p class="font-bold text-[#1f1f5c] mb-3">Available times</p>
-            <p id="slots-hint" class="rounded-xl bg-gray-50 px-4 py-6 text-center text-sm text-gray-500">
-              Select a counselor and a date to see available times.
+        <div class="min-w-0 flex-1">
+            <p class="font-bold text-[#2e3a8f]">
+                {% if message.tags == 'error' %}Something went wrong{% else %}Success!{% endif %}
             </p>
-            <div id="slots-grid" class="hidden grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
-            {% for e in form.time.errors %}<p class="text-sm text-red-600 mt-2">{{ e }}</p>{% endfor %}
-          </div>
+            <p class="mt-1 text-sm text-[#68678e]">{{ message }}</p>
         </div>
-      </section>
 
-      {# ---- Step 3: Notes ---- #}
-      <section class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-sm">
-        <div class="flex items-center gap-3 mb-4">
-          <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#1f1f5c] text-sm font-bold text-white">3</span>
-          <h2 class="text-lg font-bold text-[#1f1f5c]">Anything we should know? <span class="text-sm font-normal text-gray-500">(optional)</span></h2>
-        </div>
-        <textarea name="notes" id="id_notes" rows="3" placeholder="Share a short note for your counselor..."
-                  class="w-full rounded-xl border-2 border-gray-200 px-4 py-3 transition focus:border-[#1f1f5c] focus:outline-none">{{ form.notes.value|default:'' }}</textarea>
-      </section>
-    </form>
+        <button type="button" aria-label="Dismiss" data-alert-close
+                class="rounded-full p-1.5 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700">
+            <svg class="size-5" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z"/>
+            </svg>
+        </button>
+    </div>
+    {% endfor %}
+
+    <!-- Form Errors -->
+    {% if form.non_field_errors %}
+    <div class="mt-6 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        {% for e in form.non_field_errors %}
+        <p>{{ e }}</p>
+        {% endfor %}
+    </div>
     {% endif %}
 
-    {# ================= RIGHT: summary, then upcoming ================= #}
-    <aside class="space-y-6">
+    <!-- Appointment Access -->
+    {% if checkin_restricted %}
+    <div role="alert"
+         class="mt-6 flex flex-col gap-4 rounded-2xl border border-[#f3dfb5] border-l-4 border-l-[#e5a93d] bg-gradient-to-r from-[#fffaf0] to-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
 
-      {# ---- Booking Summary ---- #}
-      {% if not checkin_restricted %}
-      <div class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-sm">
-        <h2 class="text-lg font-bold text-[#1f1f5c]">Booking Summary</h2>
+        <div class="min-w-0">
+            {% if checkin_status.state == 'none' %}
+            <p class="font-bold text-[#454477]">You can't book an appointment yet</p>
+            <p class="mt-2 text-sm leading-relaxed text-[#77749b]">
+                Please complete your mental health check-in first. Your counselor will review your
+                answers and decide whether an appointment is needed.
+            </p>
 
-        <dl class="mt-4 divide-y divide-gray-100 text-sm">
-          <div class="flex justify-between gap-4 py-3">
-            <dt class="text-gray-500">Counselor</dt>
-            <dd id="sum-counselor" class="text-right font-semibold text-[#1f1f5c]">Not selected</dd>
-          </div>
-          <div class="flex justify-between gap-4 py-3">
-            <dt class="text-gray-500">Date</dt>
-            <dd id="sum-date" class="text-right font-semibold text-[#1f1f5c]">Not selected</dd>
-          </div>
-          <div class="flex justify-between gap-4 py-3">
-            <dt class="text-gray-500">Time</dt>
-            <dd id="sum-time" class="text-right font-semibold text-[#1f1f5c]">Not selected</dd>
-          </div>
-          <div class="flex justify-between gap-4 py-3">
-            <dt class="text-gray-500">Status</dt>
-            <dd><span class="rounded-full bg-yellow-100 px-3 py-1 text-xs font-semibold text-yellow-800">Pending</span></dd>
-          </div>
-        </dl>
+            {% elif checkin_status.state == 'under_review' %}
+            <p class="font-bold text-[#454477]">Your check-in is under review</p>
+            <p class="mt-2 text-sm leading-relaxed text-[#77749b]">
+                Thank you for completing your check-in on {{ checkin_status.last_completed|date:"M d, Y g:i A" }}.
+                Your counselor will review your answers and decide whether an appointment is needed.
+                You will be able to book here once it is approved.
+            </p>
 
-        {# form="appointment-form" links this button to the form on the left #}
-        <button type="submit" form="appointment-form" id="book-btn" disabled
-                class="mt-4 w-full rounded-xl bg-[#1f1f5c] px-6 py-3 font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40">
-          Book Appointment
-        </button>
-        <p class="mt-3 text-center text-xs text-gray-500">Your counselor will confirm your request.</p>
-      </div>
-      {% endif %}
+            {% elif checkin_status.state == 'declined' %}
+            <p class="font-bold text-[#454477]">No appointment needed right now</p>
+            <p class="mt-2 text-sm leading-relaxed text-[#77749b]">
+                Your counselor reviewed your latest check-in and an appointment is not needed right now.
+                If your situation changes, you can complete a new check-in.
+            </p>
 
-      {# ---- Upcoming appointments ---- #}
-      {% if upcoming %}
-      <div>
-        <h2 class="text-lg font-bold text-[#1f1f5c]">Your Upcoming Appointments</h2>
-        <div class="mt-3 grid gap-3">
-          {% for a in upcoming %}
-            <div class="rounded-xl border border-gray-200 bg-white px-5 py-4 shadow-sm">
-              <div class="flex items-center justify-between gap-4">
-                <div class="min-w-0">
-                  <p class="truncate font-semibold text-[#1f1f5c]">{{ a.counselor.get_full_name|default:a.counselor.username }}</p>
-                  <p class="text-sm text-gray-600">{{ a.date|date:"M d, Y" }} at {{ a.time|time:"g:i A" }}</p>
-                  {% if a.follow_up %}
-                    <p class="text-xs text-gray-500">Follow-up session &middot; {{ a.follow_up.get_method_display }}</p>
-                  {% endif %}
-                </div>
-                <span class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold
-                             {% if a.status == 'confirmed' %}bg-green-100 text-green-800{% else %}bg-yellow-100 text-yellow-800{% endif %}">
-                  {{ a.get_status_display }}
-                </span>
-              </div>
-
-              {% if a.status == 'pending' or a.status == 'confirmed' %}
-              <div class="mt-3 border-t border-gray-100 pt-3">
-                <button type="button" data-cancel-open
-                        class="rounded-lg border border-red-200 px-4 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-50">
-                  Cancel appointment
-                </button>
-
-                <form method="post" action="{% url 'cancel_appointment' a.pk %}" data-cancel-confirm class="hidden">
-                  {% csrf_token %}
-                  <p class="text-sm font-medium text-[#1f1f5c]">Cancel this appointment?</p>
-                  <div class="mt-2 flex gap-2">
-                    <button type="submit"
-                            class="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700">
-                      Yes, cancel
-                    </button>
-                    <button type="button" data-cancel-close
-                            class="rounded-lg border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-600 transition hover:bg-gray-50">
-                      Keep it
-                    </button>
-                  </div>
-                </form>
-              </div>
-              {% endif %}
-            </div>
-          {% endfor %}
+            {% else %}
+            <p class="font-bold text-[#454477]">Appointments are paused</p>
+            <p class="mt-2 text-sm leading-relaxed text-[#77749b]">
+                Your required mental health check-in has not been completed within the 5-day period.
+                Please complete your check-in to regain access to the appointment feature.
+            </p>
+            {% endif %}
         </div>
-      </div>
-      {% endif %}
-    </aside>
-  </div>
+
+        {% if checkin_status.state == 'none' %}
+        <a href="{% url 'check_in' %}"
+           class="sx-btn shrink-0 px-6 py-3 text-center text-sm">
+            Start Check-In
+        </a>
+        {% elif checkin_status.state == 'declined' %}
+        <a href="{% url 'check_in' %}"
+           class="sx-btn shrink-0 px-6 py-3 text-center text-sm">
+            Start a New Check-In
+        </a>
+        {% elif checkin_status.state == 'overdue' %}
+        <a href="{% url 'check_in' %}"
+           class="sx-btn shrink-0 px-6 py-3 text-center text-sm">
+            Go to Check-In
+        </a>
+        {% endif %}
+    </div>
+
+    {% elif checkin_status %}
+    <div role="status"
+         class="mt-6 rounded-2xl border border-[#dce8fb] border-l-4 border-l-[#7299df] bg-gradient-to-r from-[#f1f6ff] to-white p-5 shadow-sm">
+        <p class="font-bold text-[#454477]">
+            You can book until {{ checkin_status.access_until|date:"M d, Y g:i A" }}
+        </p>
+        <p class="mt-2 text-sm text-[#77749b]">
+            Your counselor reviewed your check-in and allowed appointment booking.
+        </p>
+    </div>
+    {% endif %}
+
+    <!-- Main Layout -->
+    <div class="mt-8 grid gap-6 lg:grid-cols-3 lg:items-start">
+
+        <!-- Booking Form -->
+        {% if not checkin_restricted %}
+        <form method="post" id="appointment-form"
+              data-slots-url="{% url 'appointment_slots' %}"
+              data-today="{{ today }}"
+              data-date="{{ form.date.value|default:'' }}"
+              data-time="{{ form.time.value|default:'' }}"
+              class="space-y-6 lg:col-span-2">
+
+            {% csrf_token %}
+            <input type="hidden" name="date" id="id_date" value="{{ form.date.value|default:'' }}">
+            <input type="hidden" name="time" id="id_time" value="{{ form.time.value|default:'' }}">
+
+            <!-- Step 1: Counselor -->
+            <section class="overflow-hidden rounded-3xl border border-[#e9e5f6] bg-white p-5 shadow-[0_8px_25px_-18px_rgba(46,58,143,0.25)] sm:p-6">
+
+                <div class="mb-5 flex items-center gap-3">
+                    <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#eeeaff] text-sm font-bold text-[#7560bd]">
+                        01
+                    </span>
+                    <div>
+                        <h2 class="text-lg font-bold text-[#2e3a8f]">Select a Counselor</h2>
+                        <p class="mt-0.5 text-xs text-[#9693b2]">Choose who you would like to meet.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {% for c in counselors %}
+                    <label class="cursor-pointer">
+                        <input type="radio" name="counselor" value="{{ c.pk }}" required
+                               data-name="{{ c.get_full_name|default:c.username }}"
+                               class="peer sr-only"
+                               {% if form.counselor.value|stringformat:"s" == c.pk|stringformat:"s" %}checked{% endif %}>
+
+                        <div class="flex items-center gap-3 rounded-2xl border-2 border-[#ebe8f5] bg-white p-3 transition-all duration-200 hover:border-[#b9a0ff] hover:bg-[#faf9ff]
+                                    peer-checked:border-[#9b85e5] peer-checked:bg-[#f5f1ff]
+                                    peer-focus-visible:ring-2 peer-focus-visible:ring-[#8a6ae0]">
+
+                            <div class="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#b9a0ff] to-[#8a6ae0] font-bold text-white shadow-sm">
+                                {{ c.get_full_name|default:c.username|slice:":1"|upper }}
+                            </div>
+
+                            <div class="min-w-0">
+                                <p class="truncate font-bold text-[#454477]">
+                                    {{ c.get_full_name|default:c.username }}
+                                </p>
+                                <p class="mt-1 text-xs text-[#9693b2]">Mental Health Counselor</p>
+                            </div>
+                        </div>
+                    </label>
+                    {% empty %}
+                    <p class="text-sm text-[#8886a8]">No counselors are available right now.</p>
+                    {% endfor %}
+                </div>
+
+                {% for e in form.counselor.errors %}
+                <p class="mt-3 text-sm text-red-600">{{ e }}</p>
+                {% endfor %}
+            </section>
+
+            <!-- Step 2: Date and Time -->
+            <section class="overflow-hidden rounded-3xl border border-[#e9e5f6] bg-white p-5 shadow-[0_8px_25px_-18px_rgba(46,58,143,0.25)] sm:p-6">
+
+                <div class="mb-6 flex items-center gap-3">
+                    <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#fceaf3] text-sm font-bold text-[#d879a0]">
+                        02
+                    </span>
+                    <div>
+                        <h2 class="text-lg font-bold text-[#2e3a8f]">Pick a Date and Time</h2>
+                        <p class="mt-0.5 text-xs text-[#9693b2]">Select an available schedule.</p>
+                    </div>
+                </div>
+
+                <div class="grid gap-7 md:grid-cols-2">
+
+                    <!-- Calendar -->
+                    <div>
+                        <div class="mb-4 flex items-center justify-between rounded-xl bg-[#f8f6ff] px-2 py-2">
+                            <button type="button" id="cal-prev" aria-label="Previous month"
+                                    class="flex size-9 items-center justify-center rounded-xl text-[#7560bd] transition hover:bg-[#eeeaff] disabled:opacity-30 disabled:hover:bg-transparent">
+                                <svg class="size-5" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M12.79 5.23a.75.75 0 01-.02 1.06L8.832 10l3.938 3.71a.75.75 0 11-1.04 1.08l-4.5-4.25a.75.75 0 010-1.08l4.5-4.25a.75.75 0 011.06.02z" clip-rule="evenodd"/>
+                                </svg>
+                            </button>
+
+                            <p id="cal-title" class="font-bold text-[#454477]"></p>
+
+                            <button type="button" id="cal-next" aria-label="Next month"
+                                    class="flex size-9 items-center justify-center rounded-xl text-[#7560bd] transition hover:bg-[#eeeaff] disabled:opacity-30 disabled:hover:bg-transparent">
+                                <svg class="size-5" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd"/>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div class="mb-2 grid grid-cols-7 gap-1 text-center text-xs font-bold uppercase text-[#aaa7c2]">
+                            <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+                        </div>
+
+                        <div id="cal-grid" class="grid grid-cols-7 gap-1"></div>
+
+                        {% for e in form.date.errors %}
+                        <p class="mt-2 text-sm text-red-600">{{ e }}</p>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Available Times -->
+                    <div>
+                        <p class="mb-3 font-bold text-[#454477]">Available Times</p>
+
+                        <p id="slots-hint"
+                           class="rounded-2xl border border-dashed border-[#ded8f2] bg-[#faf9ff] px-4 py-8 text-center text-sm leading-relaxed text-[#8886a8]">
+                            Select a counselor and a date to see available times.
+                        </p>
+
+                        <div id="slots-grid" class="hidden grid grid-cols-2 gap-2 sm:grid-cols-3"></div>
+
+                        {% for e in form.time.errors %}
+                        <p class="mt-2 text-sm text-red-600">{{ e }}</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </section>
+
+            <!-- Step 3: Notes -->
+            <section class="overflow-hidden rounded-3xl border border-[#e9e5f6] bg-white p-5 shadow-[0_8px_25px_-18px_rgba(46,58,143,0.25)] sm:p-6">
+
+                <div class="mb-5 flex items-center gap-3">
+                    <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#e5f8ef] text-sm font-bold text-[#399b70]">
+                        03
+                    </span>
+
+                    <div>
+                        <h2 class="text-lg font-bold text-[#2e3a8f]">
+                            Anything We Should Know?
+                        </h2>
+                        <p class="mt-0.5 text-xs text-[#9693b2]">Optional information for your counselor.</p>
+                    </div>
+                </div>
+
+                <textarea name="notes" id="id_notes" rows="4"
+                          placeholder="Share a short note for your counselor..."
+                          class="w-full resize-y rounded-2xl border-2 border-[#ebe8f5] bg-[#fcfbff] px-4 py-3 text-sm leading-relaxed text-[#454477] transition placeholder:text-[#aaa7c2] focus:border-[#a48de9] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#b9a0ff]/20">{{ form.notes.value|default:'' }}</textarea>
+            </section>
+        </form>
+        {% endif %}
+
+        <!-- Right Side -->
+        <aside class="space-y-6">
+
+            <!-- Booking Summary -->
+            {% if not checkin_restricted %}
+            <div class="overflow-hidden rounded-3xl border border-[#e4def8] bg-white shadow-[0_12px_30px_-20px_rgba(46,58,143,0.35)]">
+
+                <div class="bg-gradient-to-r from-[#eeeaff] to-[#fceaf3] px-5 py-5">
+                    <h2 class="text-lg font-bold text-[#454477]">Booking Summary</h2>
+                    <p class="mt-1 text-xs text-[#8886a8]">Review your selected schedule.</p>
+                </div>
+
+                <div class="p-5">
+                    <dl class="divide-y divide-[#f0eef8] text-sm">
+
+                        <div class="flex justify-between gap-4 py-4">
+                            <dt class="text-[#9693b2]">Counselor</dt>
+                            <dd id="sum-counselor" class="text-right font-bold text-[#454477]">Not selected</dd>
+                        </div>
+
+                        <div class="flex justify-between gap-4 py-4">
+                            <dt class="text-[#9693b2]">Date</dt>
+                            <dd id="sum-date" class="text-right font-bold text-[#454477]">Not selected</dd>
+                        </div>
+
+                        <div class="flex justify-between gap-4 py-4">
+                            <dt class="text-[#9693b2]">Time</dt>
+                            <dd id="sum-time" class="text-right font-bold text-[#454477]">Not selected</dd>
+                        </div>
+
+                        <div class="flex justify-between gap-4 py-4">
+                            <dt class="text-[#9693b2]">Status</dt>
+                            <dd>
+                                <span class="rounded-full bg-[#fff5dc] px-3 py-1.5 text-xs font-bold text-[#b17b25]">
+                                    Pending
+                                </span>
+                            </dd>
+                        </div>
+                    </dl>
+
+                    <button type="submit" form="appointment-form" id="book-btn" disabled
+                            class="sx-btn mt-5 w-full px-5 py-3.5 text-sm disabled:cursor-not-allowed disabled:opacity-40">
+                        Book Appointment
+                    </button>
+
+                    <p class="mt-3 text-center text-xs leading-relaxed text-[#9693b2]">
+                        Your counselor will confirm your request.
+                    </p>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Upcoming Appointments -->
+            {% if upcoming %}
+            <div>
+                <div class="mb-4">
+                    <h2 class="text-lg font-bold text-[#2e3a8f]">Your Upcoming Appointments</h2>
+                    <p class="mt-1 text-xs text-[#9693b2]">Keep track of your scheduled sessions.</p>
+                </div>
+
+                <div class="grid gap-3">
+                    {% for a in upcoming %}
+                    <div class="rounded-2xl border border-[#e9e5f6] bg-white p-4 shadow-sm transition-shadow hover:shadow-md sm:p-5">
+
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="truncate font-bold text-[#454477]">
+                                    {{ a.counselor.get_full_name|default:a.counselor.username }}
+                                </p>
+
+                                <p class="mt-2 text-sm text-[#77749b]">
+                                    {{ a.date|date:"M d, Y" }}
+                                </p>
+
+                                <p class="mt-1 text-sm text-[#77749b]">
+                                    {{ a.time|time:"g:i A" }}
+                                </p>
+
+                                {% if a.follow_up %}
+                                <p class="mt-2 text-xs text-[#9693b2]">
+                                    Follow-up session &middot; {{ a.follow_up.get_method_display }}
+                                </p>
+                                {% endif %}
+                            </div>
+
+                            <span class="shrink-0 rounded-full px-3 py-1.5 text-xs font-bold
+                                {% if a.status == 'confirmed' %}bg-[#e5f8ef] text-[#27845b]{% else %}bg-[#fff5dc] text-[#b17b25]{% endif %}">
+                                {{ a.get_status_display }}
+                            </span>
+                        </div>
+
+                        {% if a.status == 'pending' or a.status == 'confirmed' %}
+                        <div class="mt-4 border-t border-[#f0eef8] pt-4">
+
+                            <button type="button" data-cancel-open
+                                    class="rounded-xl border border-[#f4d6dc] bg-[#fff7f8] px-4 py-2.5 text-sm font-bold text-[#c56b7e] transition hover:bg-[#ffecef]">
+                                Cancel Appointment
+                            </button>
+
+                            <form method="post" action="{% url 'cancel_appointment' a.pk %}"
+                                  data-cancel-confirm class="hidden">
+                                {% csrf_token %}
+
+                                <p class="text-sm font-semibold text-[#454477]">
+                                    Cancel this appointment?
+                                </p>
+
+                                <div class="mt-3 flex flex-wrap gap-2">
+                                    <button type="submit"
+                                            class="rounded-xl bg-[#d65d78] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#bd4c68]">
+                                        Yes, Cancel
+                                    </button>
+
+                                    <button type="button" data-cancel-close
+                                            class="rounded-xl border border-[#e9e5f6] bg-white px-4 py-2.5 text-sm font-bold text-[#77749b] transition hover:bg-[#f8f6ff]">
+                                        Keep It
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </aside>
+    </div>
 </div>
 
-{# Templates for JS (classes live here so Tailwind always generates them) #}
+<!-- Calendar Day Template -->
 <template id="day-template">
-  <button type="button"
-          class="aspect-square rounded-xl text-sm font-medium text-[#1f1f5c] transition
-                 hover:bg-[#1f1f5c]/10
-                 disabled:cursor-not-allowed disabled:text-gray-300 disabled:hover:bg-transparent
-                 data-[today=true]:ring-1 data-[today=true]:ring-[#1f1f5c]/40
-                 data-[selected=true]:bg-[#1f1f5c] data-[selected=true]:text-white data-[selected=true]:hover:bg-[#1f1f5c]"></button>
+    <button type="button"
+            class="aspect-square rounded-xl text-sm font-semibold text-[#454477] transition
+                   hover:bg-[#eeeaff]
+                   disabled:cursor-not-allowed disabled:text-gray-300 disabled:hover:bg-transparent
+                   data-[today=true]:ring-1 data-[today=true]:ring-[#a48de9]
+                   data-[selected=true]:bg-[#8a6ae0] data-[selected=true]:text-white data-[selected=true]:hover:bg-[#8a6ae0]">
+    </button>
 </template>
 
+<!-- Available Time Slot Template -->
 <template id="slot-template">
-  <button type="button"
-          class="rounded-xl border-2 border-gray-200 px-3 py-2.5 text-sm font-semibold text-[#1f1f5c] transition
-                 hover:border-[#1f1f5c]/50
-                 data-[selected=true]:border-[#1f1f5c] data-[selected=true]:bg-[#1f1f5c] data-[selected=true]:text-white"></button>
+    <button type="button"
+            class="rounded-xl border-2 border-[#ebe8f5] bg-white px-3 py-2.5 text-sm font-semibold text-[#6552b0] transition
+                   hover:border-[#b9a0ff] hover:bg-[#faf9ff]
+                   data-[selected=true]:border-[#8a6ae0] data-[selected=true]:bg-[#8a6ae0] data-[selected=true]:text-white">
+    </button>
 </template>
 
 <script src="{% static 'js/student/student_appointments.js' %}"></script>

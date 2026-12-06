@@ -1,161 +1,503 @@
+
 {% extends "base.html" %}
 {% load static %}
 
 {% block title %}Follow-up · {{ student.get_full_name|default:student.username }} · Serenify{% endblock %}
 
 {% block content %}
-<div class="max-w-5xl px-4 py-6 sm:px-8 lg:px-12 lg:py-10">
+<div class="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 lg:px-10 lg:py-8">
 
-  <a href="{% url 'followup_list' %}" class="text-sm font-semibold text-[#1f1f5c] underline">&larr; Back to follow-ups</a>
+  <!-- Page Header -->
+  <a href="{% url 'followup_list' %}"
+         class="mb-3 inline-flex items-center gap-2 text-sm font-semibold text-[#526fa8] transition hover:text-[#1f1f5c]">
+        &larr; Back to follow-ups
+      </a>
+  <div class="sx-hero">
+    <div class="sx-hero-text">
+      
 
-  <div class="mt-4 flex flex-wrap items-center gap-3">
-    <h1 class="text-2xl font-bold text-[#1f1f5c] sm:text-3xl">
-      {{ student.get_full_name|default:student.username }}
-    </h1>
-    {% include "pages/admin/followups/_status_badge.html" with status=follow_up.status label=follow_up.get_status_display %}
-    {% if follow_up.priority == 'high' %}
-      <span class="rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700">High priority</span>
-    {% endif %}
+    <div>
+      <span class="mt-1 inline-flex items-center rounded-full bg-[#dfe8f7] px-3 py-1 text-xs font-semibold text-[#2e3a8f]">
+        Student Support
+      </span>
+    </div>
+
+      <h1 class="mt-3 break-words text-2xl font-bold text-[#1f1f5c] sm:text-3xl">
+        {{ student.get_full_name|default:student.username }}
+      </h1>
+
+      <p class="mt-2 max-w-2xl text-sm leading-relaxed text-[#526fa8] sm:text-base">
+        {{ follow_up.reason }}
+      </p>
+
+      <div class="mt-4 flex flex-wrap items-center gap-2">
+        {% include "pages/admin/followups/_status_badge.html" with status=follow_up.status label=follow_up.get_status_display %}
+
+        {% if follow_up.priority == 'high' %}
+        <span class="rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700">
+          High priority
+        </span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="sx-hero-art hidden sm:flex">
+      <img src="{% static 'images/mascots/family.svg' %}"
+           alt="Serenify mascot"
+           class="h-28 w-auto object-contain">
+    </div>
   </div>
-  <p class="mt-1 text-base text-[#1f1f5c]">{{ follow_up.reason }}</p>
 
+  <!-- Alerts -->
   {% include "pages/admin/followups/_alerts.html" %}
 
-  {# ---------- Actions ---------- #}
-  <section class="mt-6 rounded-2xl border border-gray-200 border-l-8 border-l-[#1f1f5c] bg-white p-5 shadow-sm sm:p-6">
-    <h2 class="text-lg font-bold text-[#1f1f5c]">Status</h2>
+  <!-- Status Actions -->
+  <section class="sx-panel mt-6 p-5 sm:p-6">
+    <div class="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wide text-[#526fa8]">
+          Follow-up management
+        </span>
+        <h2 class="mt-1 text-lg font-bold text-[#1f1f5c]">
+          Status and Actions
+        </h2>
+        <p class="mt-1 text-sm text-[#858ba5]">
+          Manage the current status of this follow-up record.
+        </p>
+      </div>
+
+      <div class="flex size-11 items-center justify-center rounded-xl bg-[#eaf0fa] text-[#2e3a8f]">
+        <svg xmlns="http://www.w3.org/2000/svg"
+             class="size-6"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round"
+                d="M9 12l2 2 4-4m6 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+      </div>
+    </div>
 
     {% if actions or can_edit %}
-    <div class="mt-3 flex flex-wrap gap-3">
+    <div class="mt-5 flex flex-wrap gap-3">
+
       {% if can_edit %}
       <a href="{% url 'followup_edit' follow_up.pk %}"
-         class="rounded-xl border border-gray-300 px-6 py-3 text-sm font-semibold text-[#1f1f5c] transition hover:bg-gray-50">
+         class="inline-flex items-center justify-center gap-2 rounded-xl border border-[#cbd7e8] bg-white px-6 py-3 text-sm font-semibold text-[#2e3a8f] transition hover:bg-[#eaf0fa]">
+        <svg xmlns="http://www.w3.org/2000/svg"
+             class="size-4"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round"
+                d="M16.5 3.5a2.12 2.12 0 013 3L8 18l-4 1 1-4 11.5-11.5z"/>
+        </svg>
         Edit details
       </a>
       {% endif %}
+
       {% for action in actions %}
       <form method="post" action="{% url 'followup_status' follow_up.pk %}">
         {% csrf_token %}
         <input type="hidden" name="status" value="{{ action.value }}">
+
         <button type="submit"
                 {% if action.confirm %}data-confirm="{{ action.confirm }}"{% endif %}
-                class="rounded-xl px-6 py-3 text-sm font-semibold transition {% if action.value == 'cancelled' %}border border-red-200 text-red-600 hover:bg-red-50{% else %}bg-[#1f1f5c] text-white hover:opacity-90{% endif %}">
+                class="inline-flex items-center justify-center rounded-xl px-6 py-3 text-sm font-semibold transition
+                {% if action.value == 'cancelled' %}
+                  border border-red-200 bg-white text-red-600 hover:bg-red-50
+                {% else %}
+                  bg-[#1f1f5c] text-white shadow-sm hover:bg-[#2e3a8f]
+                {% endif %}">
           {{ action.label }}
         </button>
       </form>
       {% endfor %}
+
     </div>
     {% else %}
-      <p class="mt-2 text-sm text-gray-500">This follow-up is {{ follow_up.get_status_display|lower }} and can no longer be changed.</p>
+    <div class="mt-5 rounded-xl border border-[#dce4f0] bg-[#f5f7fc] p-4">
+      <p class="text-sm leading-relaxed text-[#526fa8]">
+        This follow-up is {{ follow_up.get_status_display|lower }} and can no longer be changed.
+      </p>
+    </div>
     {% endif %}
 
     {% if follow_up.status == 'pending' %}
-      <p class="mt-3 text-sm text-gray-500">Add a follow-up date and time (Edit details) to move this to Scheduled.</p>
+    <p class="mt-4 rounded-xl bg-[#eaf0fa] px-4 py-3 text-sm leading-relaxed text-[#526fa8]">
+      <strong class="text-[#1f1f5c]">Reminder:</strong>
+      Add a follow-up date and time through Edit details to move this to Scheduled.
+    </p>
     {% endif %}
   </section>
 
-  <div class="mt-6 grid gap-6 lg:grid-cols-2">
+  <!-- Information Cards -->
+  <div class="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-2">
 
-    {# ---------- Student ---------- #}
-    <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
-      <h2 class="text-lg font-bold text-[#1f1f5c]">Student</h2>
-      <dl class="mt-3 divide-y divide-gray-100 text-sm">
-        <div class="flex justify-between gap-4 py-3"><dt class="text-gray-500">Name</dt><dd class="text-right font-semibold text-[#1f1f5c]">{{ student.get_full_name|default:student.username }}</dd></div>
-        <div class="flex justify-between gap-4 py-3"><dt class="text-gray-500">Student ID</dt><dd class="text-right font-semibold text-[#1f1f5c]">{{ student.username }}</dd></div>
-        {% if student.email %}<div class="flex justify-between gap-4 py-3"><dt class="text-gray-500">Email</dt><dd class="text-right font-semibold text-[#1f1f5c]">{{ student.email }}</dd></div>{% endif %}
-        {% if profile and profile.course %}<div class="flex justify-between gap-4 py-3"><dt class="text-gray-500">Course</dt><dd class="text-right font-semibold text-[#1f1f5c]">{{ profile.course }}</dd></div>{% endif %}
-        {% if profile and profile.year_level %}<div class="flex justify-between gap-4 py-3"><dt class="text-gray-500">Year level</dt><dd class="text-right font-semibold text-[#1f1f5c]">{{ profile.year_level }}</dd></div>{% endif %}
-        <div class="flex justify-between gap-4 py-3">
-          <dt class="text-gray-500">Latest check-in</dt>
-          <dd class="text-right font-semibold text-[#1f1f5c]">{% if latest %}{{ latest.completed_at|date:"M d, Y" }}{% else %}&mdash;{% endif %}</dd>
+    <!-- Student Information -->
+    <section class="sx-panel p-5 sm:p-6">
+      <div class="flex items-center gap-3 border-b border-[#dce4f0] pb-4">
+        <div class="flex size-11 items-center justify-center rounded-xl bg-[#eaf0fa] text-[#2e3a8f]">
+          <svg xmlns="http://www.w3.org/2000/svg"
+               class="size-6"
+               viewBox="0 0 24 24"
+               fill="none"
+               stroke="currentColor"
+               stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M16 18.5a6 6 0 00-12 0M10 11a4 4 0 100-8 4 4 0 000 8zm8-7.5a4 4 0 010 7.75M18 14a6 6 0 014 4.5"/>
+          </svg>
         </div>
-        <div class="flex justify-between gap-4 py-3">
-          <dt class="text-gray-500">Latest wellbeing score</dt>
-          <dd class="text-right font-semibold text-[#1f1f5c]">{% if latest and latest.overall is not None %}{{ latest.overall|floatformat:1 }} / 5{% else %}&mdash;{% endif %}</dd>
+        <div>
+          <h2 class="text-lg font-bold text-[#1f1f5c]">Student Information</h2>
+          <p class="mb-3 text-xs text-[#858ba5]">Basic student details and latest records</p>
         </div>
+      </div>
+
+      <dl class="mt-3 divide-y divide-[#e8edf5] text-sm">
+
+        <div class="flex flex-wrap justify-between gap-2 py-3">
+          <dt class="text-[#858ba5]">Name</dt>
+          <dd class="text-right font-semibold text-[#1f1f5c]">
+            {{ student.get_full_name|default:student.username }}
+          </dd>
+        </div>
+
+        <div class="flex flex-wrap justify-between gap-2 py-3">
+          <dt class="text-[#858ba5]">Student ID</dt>
+          <dd class="text-right font-semibold text-[#1f1f5c]">
+            {{ student.username }}
+          </dd>
+        </div>
+
+        {% if student.email %}
+        <div class="flex flex-wrap justify-between gap-2 py-3">
+          <dt class="text-[#858ba5]">Email</dt>
+          <dd class="break-all text-right font-semibold text-[#1f1f5c]">
+            {{ student.email }}
+          </dd>
+        </div>
+        {% endif %}
+
+        {% if profile and profile.course %}
+        <div class="flex flex-wrap justify-between gap-2 py-3">
+          <dt class="text-[#858ba5]">Course</dt>
+          <dd class="text-right font-semibold text-[#1f1f5c]">
+            {{ profile.course }}
+          </dd>
+        </div>
+        {% endif %}
+
+        {% if profile and profile.year_level %}
+        <div class="flex flex-wrap justify-between gap-2 py-3">
+          <dt class="text-[#858ba5]">Year level</dt>
+          <dd class="text-right font-semibold text-[#1f1f5c]">
+            {{ profile.year_level }}
+          </dd>
+        </div>
+        {% endif %}
+
+        <div class="flex flex-wrap justify-between gap-2 py-3">
+          <dt class="text-[#858ba5]">Latest check-in</dt>
+          <dd class="text-right font-semibold text-[#1f1f5c]">
+            {% if latest %}
+              {{ latest.completed_at|date:"M d, Y" }}
+            {% else %}
+              &mdash;
+            {% endif %}
+          </dd>
+        </div>
+
+        <div class="flex flex-wrap justify-between gap-2 py-3">
+          <dt class="text-[#858ba5]">Latest wellbeing score</dt>
+          <dd class="text-right font-semibold text-[#1f1f5c]">
+            {% if latest and latest.overall is not None %}
+              {{ latest.overall|floatformat:1 }} / 5
+            {% else %}
+              &mdash;
+            {% endif %}
+          </dd>
+        </div>
+
       </dl>
+
       {% if latest %}
-      <a href="{% url 'student_results' student.pk %}" class="mt-3 inline-block text-sm font-semibold text-[#1f1f5c] underline">View results and charts</a>
+      <a href="{% url 'student_results' student.pk %}"
+         class="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#526fa8] underline decoration-transparent underline-offset-4 transition hover:text-[#1f1f5c] hover:decoration-current">
+        View results and charts &rarr;
+      </a>
       {% endif %}
-      <p class="mt-3 text-xs text-gray-500">Scores are self-reported indicators, not diagnoses.</p>
+
+      <p class="mt-4 rounded-xl bg-[#f5f7fc] px-4 py-3 text-xs leading-relaxed text-[#858ba5]">
+        Scores are self-reported indicators, not diagnoses.
+      </p>
     </section>
 
-    {# ---------- Follow-up details ---------- #}
-    <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
-      <h2 class="text-lg font-bold text-[#1f1f5c]">Follow-up details</h2>
-      <dl class="mt-3 divide-y divide-gray-100 text-sm">
-        <div class="flex justify-between gap-4 py-3"><dt class="text-gray-500">Scheduled</dt>
+    <!-- Follow-up Details -->
+    <section class="sx-panel p-5 sm:p-6">
+      <div class="flex items-center gap-3 border-b border-[#dce4f0] pb-4">
+        <div class="flex size-11 items-center justify-center rounded-xl bg-[#eaf0fa] text-[#2e3a8f]">
+          <svg xmlns="http://www.w3.org/2000/svg"
+               class="size-6"
+               viewBox="0 0 24 24"
+               fill="none"
+               stroke="currentColor"
+               stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M8 7h12M8 12h12M8 17h12M4 7h.01M4 12h.01M4 17h.01"/>
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-lg font-bold text-[#1f1f5c]">Follow-up Details</h2>
+          <p class="mb-3 text-xs text-[#858ba5]">Schedule, assignment, and record information</p>
+        </div>
+      </div>
+
+      <dl class="mt-3 divide-y divide-[#e8edf5] text-sm">
+
+        <div class="flex flex-wrap justify-between gap-2 py-3">
+          <dt class="text-[#858ba5]">Scheduled</dt>
           <dd class="text-right font-semibold text-[#1f1f5c]">
-            {% if follow_up.follow_up_date %}{{ follow_up.follow_up_date|date:"M d, Y" }}{% if follow_up.follow_up_time %} at {{ follow_up.follow_up_time|time:"g:i A" }}{% endif %}{% else %}Not scheduled{% endif %}
-          </dd></div>
-        <div class="flex justify-between gap-4 py-3"><dt class="text-gray-500">Method</dt><dd class="text-right font-semibold text-[#1f1f5c]">{{ follow_up.get_method_display }}</dd></div>
-        <div class="flex justify-between gap-4 py-3"><dt class="text-gray-500">Priority</dt><dd class="text-right font-semibold text-[#1f1f5c]">{{ follow_up.get_priority_display }}</dd></div>
-        <div class="flex justify-between gap-4 py-3"><dt class="text-gray-500">Assigned counselor</dt>
-          <dd class="text-right font-semibold text-[#1f1f5c]">{% if follow_up.counselor %}{{ follow_up.counselor.get_full_name|default:follow_up.counselor.username }}{% else %}&mdash;{% endif %}</dd></div>
-        <div class="flex justify-between gap-4 py-3"><dt class="text-gray-500">Related check-in</dt>
+            {% if follow_up.follow_up_date %}
+              {{ follow_up.follow_up_date|date:"M d, Y" }}{% if follow_up.follow_up_time %} at {{ follow_up.follow_up_time|time:"g:i A" }}{% endif %}
+            {% else %}
+              Not scheduled
+            {% endif %}
+          </dd>
+        </div>
+
+        <div class="flex flex-wrap justify-between gap-2 py-3">
+          <dt class="text-[#858ba5]">Method</dt>
+          <dd class="text-right font-semibold text-[#1f1f5c]">
+            {{ follow_up.get_method_display }}
+          </dd>
+        </div>
+
+        <div class="flex flex-wrap justify-between gap-2 py-3">
+          <dt class="text-[#858ba5]">Priority</dt>
+          <dd class="text-right font-semibold text-[#1f1f5c]">
+            {{ follow_up.get_priority_display }}
+          </dd>
+        </div>
+
+        <div class="flex flex-wrap justify-between gap-2 py-3">
+          <dt class="text-[#858ba5]">Assigned counselor</dt>
+          <dd class="text-right font-semibold text-[#1f1f5c]">
+            {% if follow_up.counselor %}
+              {{ follow_up.counselor.get_full_name|default:follow_up.counselor.username }}
+            {% else %}
+              &mdash;
+            {% endif %}
+          </dd>
+        </div>
+
+        <div class="flex flex-wrap justify-between gap-2 py-3">
+          <dt class="text-[#858ba5]">Related check-in</dt>
           <dd class="text-right font-semibold text-[#1f1f5c]">
             {% if related_checkin %}
-              <a href="{% url 'admin_checkin_detail' related_checkin.pk %}" class="underline">{{ related_checkin.completed_at|date:"M d, Y" }}</a>
-            {% elif follow_up.related_checkin_id %}Not available to you{% else %}None{% endif %}
-          </dd></div>
-        <div class="flex justify-between gap-4 py-3"><dt class="text-gray-500">Created</dt><dd class="text-right text-[#1f1f5c]">{{ follow_up.created_at|date:"M d, Y g:i A" }}</dd></div>
-        {% if follow_up.started_at %}<div class="flex justify-between gap-4 py-3"><dt class="text-gray-500">Started</dt><dd class="text-right text-[#1f1f5c]">{{ follow_up.started_at|date:"M d, Y g:i A" }}</dd></div>{% endif %}
-        {% if follow_up.completed_at %}<div class="flex justify-between gap-4 py-3"><dt class="text-gray-500">Completed</dt><dd class="text-right text-[#1f1f5c]">{{ follow_up.completed_at|date:"M d, Y g:i A" }}</dd></div>{% endif %}
-        {% if follow_up.cancelled_at %}<div class="flex justify-between gap-4 py-3"><dt class="text-gray-500">Cancelled</dt><dd class="text-right text-[#1f1f5c]">{{ follow_up.cancelled_at|date:"M d, Y g:i A" }}</dd></div>{% endif %}
+              <a href="{% url 'admin_checkin_detail' related_checkin.pk %}"
+                 class="text-[#526fa8] underline underline-offset-4 hover:text-[#1f1f5c]">
+                {{ related_checkin.completed_at|date:"M d, Y" }}
+              </a>
+            {% elif follow_up.related_checkin_id %}
+              Not available to you
+            {% else %}
+              None
+            {% endif %}
+          </dd>
+        </div>
+
+        <div class="flex flex-wrap justify-between gap-2 py-3">
+          <dt class="text-[#858ba5]">Created</dt>
+          <dd class="text-right text-[#1f1f5c]">
+            {{ follow_up.created_at|date:"M d, Y g:i A" }}
+          </dd>
+        </div>
+
+        {% if follow_up.started_at %}
+        <div class="flex flex-wrap justify-between gap-2 py-3">
+          <dt class="text-[#858ba5]">Started</dt>
+          <dd class="text-right text-[#1f1f5c]">
+            {{ follow_up.started_at|date:"M d, Y g:i A" }}
+          </dd>
+        </div>
+        {% endif %}
+
+        {% if follow_up.completed_at %}
+        <div class="flex flex-wrap justify-between gap-2 py-3">
+          <dt class="text-[#858ba5]">Completed</dt>
+          <dd class="text-right text-[#1f1f5c]">
+            {{ follow_up.completed_at|date:"M d, Y g:i A" }}
+          </dd>
+        </div>
+        {% endif %}
+
+        {% if follow_up.cancelled_at %}
+        <div class="flex flex-wrap justify-between gap-2 py-3">
+          <dt class="text-[#858ba5]">Cancelled</dt>
+          <dd class="text-right text-[#1f1f5c]">
+            {{ follow_up.cancelled_at|date:"M d, Y g:i A" }}
+          </dd>
+        </div>
+        {% endif %}
+
       </dl>
     </section>
+
   </div>
 
-  {# ---------- Private counselor notes ---------- #}
-  <section class="mt-6 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
-    <h2 class="text-lg font-bold text-[#1f1f5c]">Private counselor notes</h2>
-    <p class="mt-1 text-sm text-gray-500">Only counselors and administrators can read these notes. Students never see them.</p>
+  <!-- Private Counselor Notes -->
+  <section class="sx-panel mt-6 p-5 sm:p-6">
 
-    <form method="post" action="{% url 'followup_note_add' follow_up.pk %}" class="mt-4">
+    <div class="flex items-center gap-3 border-b border-[#dce4f0] pb-4">
+      <div class="flex size-11 items-center justify-center rounded-xl bg-[#eaf0fa] text-[#2e3a8f]">
+        <svg xmlns="http://www.w3.org/2000/svg"
+             class="size-6"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round"
+                d="M8 10h8M8 14h5m-9 6l1.5-4.5A8 8 0 1118 18H8l-4 2z"/>
+        </svg>
+      </div>
+      <div>
+        <h2 class="text-lg font-bold text-[#1f1f5c]">Private Counselor Notes</h2>
+        <p class="mb-3 text-xs text-[#858ba5]">Confidential notes for authorized staff</p>
+      </div>
+    </div>
+
+    <div class="mt-4 rounded-xl border border-[#cbd7e8] bg-[#eaf0fa] p-4">
+      <p class="text-sm leading-relaxed text-[#2e3a8f]">
+        Only counselors and administrators can read these notes. Students never see them.
+      </p>
+    </div>
+
+    <form method="post" action="{% url 'followup_note_add' follow_up.pk %}" class="mt-5">
       {% csrf_token %}
-      <label for="{{ note_form.body.id_for_label }}" class="sr-only">New note</label>
+
+      <label for="{{ note_form.body.id_for_label }}"
+             class="mb-2 block text-sm font-semibold text-[#1f1f5c]">
+        Add a new note
+      </label>
+
       {{ note_form.body }}
+
       <button type="submit"
-              class="mt-3 rounded-xl bg-[#1f1f5c] px-6 py-3 text-sm font-semibold text-white transition hover:opacity-90">
+              class="mt-3 inline-flex items-center justify-center gap-2 rounded-xl bg-[#1f1f5c] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#2e3a8f]">
         Save note
       </button>
     </form>
 
-    <div class="mt-4 divide-y divide-gray-100">
+    <div class="mt-5 divide-y divide-[#e8edf5]">
       {% for note in notes %}
       <div class="py-4">
-        <p class="text-xs text-gray-500">
-          {% if note.author %}{{ note.author.get_full_name|default:note.author.username }}{% else %}Former staff member{% endif %}
-          &middot; {{ note.created_at|date:"M d, Y g:i A" }}
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="text-sm font-semibold text-[#1f1f5c]">
+            {% if note.author %}
+              {{ note.author.get_full_name|default:note.author.username }}
+            {% else %}
+              Former staff member
+            {% endif %}
+          </p>
+
+          <span class="text-xs text-[#858ba5]">
+            {{ note.created_at|date:"M d, Y g:i A" }}
+          </span>
+        </div>
+
+        <p class="mt-2 text-sm leading-relaxed text-[#526fa8]">
+          {{ note.body|linebreaksbr }}
         </p>
-        <p class="mt-1 text-sm text-[#1f1f5c]">{{ note.body|linebreaksbr }}</p>
+
       </div>
       {% empty %}
-      <p class="py-4 text-sm text-gray-500">No notes yet.</p>
+      <div class="py-8 text-center">
+        <div class="mx-auto flex size-11 items-center justify-center rounded-xl bg-[#eaf0fa] text-[#526fa8]">
+          <svg xmlns="http://www.w3.org/2000/svg"
+               class="size-5"
+               viewBox="0 0 24 24"
+               fill="none"
+               stroke="currentColor"
+               stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M8 10h8M8 14h5m-9 6l1.5-4.5A8 8 0 1118 18H8l-4 2z"/>
+          </svg>
+        </div>
+        <p class="mt-3 text-sm font-semibold text-[#1f1f5c]">No notes yet</p>
+        <p class="mt-1 text-xs text-[#858ba5]">New counselor notes will appear here.</p>
+      </div>
       {% endfor %}
     </div>
+
   </section>
 
-  {# ---------- History ---------- #}
-  <section class="mt-6 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
-    <h2 class="text-lg font-bold text-[#1f1f5c]">Follow-up history</h2>
-    <ul class="mt-3 divide-y divide-gray-100 text-sm text-[#1f1f5c]">
+  <!-- Follow-up History -->
+  <section class="sx-panel mt-6 p-5 sm:p-6">
+
+    <div class="flex items-center gap-3 border-b border-[#dce4f0] pb-4">
+      <div class="flex size-11 items-center justify-center rounded-xl bg-[#eaf0fa] text-[#2e3a8f]">
+        <svg xmlns="http://www.w3.org/2000/svg"
+             class="size-6"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round"
+                d="M3 12a9 9 0 109-9 9 9 0 00-6.36 2.64L3 8m0-5v5h5m4-1v5l3 2"/>
+        </svg>
+      </div>
+      <div>
+        <h2 class="text-lg font-bold text-[#1f1f5c]">Follow-up History</h2>
+        <p class="mb-3 text-xs text-[#858ba5]">Track status changes and previous activities</p>
+      </div>
+    </div>
+
+    <ul class="mt-4 divide-y divide-[#e8edf5] text-sm">
+
       {% for change in history %}
-      <li class="py-3">
-        <span class="font-semibold">
-          {% if change.from_label %}{{ change.from_label }} &rarr; {% endif %}{{ change.to_label }}
-        </span>
-        <span class="text-gray-500">
-          &middot; {{ change.changed_at|date:"M d, Y g:i A" }}
-          {% if change.changed_by %}&middot; {{ change.changed_by.get_full_name|default:change.changed_by.username }}{% endif %}
-        </span>
-        {% if change.note %}<p class="mt-1 text-gray-600">{{ change.note }}</p>{% endif %}
+      <li class="relative py-4 pl-5">
+
+        <span class="absolute left-0 top-5 size-2 rounded-full bg-[#526fa8]"></span>
+
+        <p class="font-semibold text-[#1f1f5c]">
+          {% if change.from_label %}
+            {{ change.from_label }} &rarr;
+          {% endif %}
+          {{ change.to_label }}
+        </p>
+
+        <p class="mt-1 text-xs leading-relaxed text-[#858ba5]">
+          {{ change.changed_at|date:"M d, Y g:i A" }}
+          {% if change.changed_by %}
+            &middot; {{ change.changed_by.get_full_name|default:change.changed_by.username }}
+          {% endif %}
+        </p>
+
+        {% if change.note %}
+        <p class="mt-2 rounded-lg bg-[#f5f7fc] px-3 py-2 text-sm leading-relaxed text-[#526fa8]">
+          {{ change.note }}
+        </p>
+        {% endif %}
+
       </li>
+
       {% empty %}
-      <li class="py-3 text-gray-500">No history yet.</li>
+      <li class="py-8 text-center">
+        <p class="text-sm font-semibold text-[#1f1f5c]">No history yet</p>
+        <p class="mt-1 text-xs text-[#858ba5]">
+          Follow-up status changes will appear here.
+        </p>
+      </li>
       {% endfor %}
+
     </ul>
   </section>
+
 </div>
+
 <script src="{% static 'js/admin/followups.js' %}"></script>
 {% endblock %}

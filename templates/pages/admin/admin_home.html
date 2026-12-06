@@ -1,101 +1,256 @@
+
 {% extends "base.html" %}
 {% load static %}
 
 {% block content %}
-<div class="max-w-6xl px-4 py-6 sm:px-8 lg:px-12 lg:py-10">
+<div class="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 lg:px-10 lg:py-8">
 
-  <h1 class="text-2xl font-bold text-[#1f1f5c] sm:text-3xl">{% if is_system_admin %}Admin Dashboard{% else %}Counselor Dashboard{% endif %}</h1>
-  <p class="mt-1 text-base text-[#1f1f5c] sm:text-lg">
-    {% if is_system_admin %}System-wide overview of users, check-ins, appointments, and follow-ups.{% else %}Overview of the students you are authorized to support.{% endif %}
-  </p>
+  <!-- Welcome Banner -->
+  <div class="sx-hero">
+    <div class="sx-hero-text">
+      <h1 class="break-words text-2xl font-bold text-[#1f1f5c] sm:text-3xl">
+        {% if is_system_admin %}Admin Dashboard{% else %}Counselor Dashboard{% endif %}
+      </h1>
 
-  {# ---------- Stat cards ---------- #}
-  {% with card="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:p-6" %}
-  <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-    <a href="{% url 'admin_users' %}" class="{{ card }}">
-      <p class="text-sm text-[#1f1f5c]">Total Users</p>
-      <p class="mt-2 text-4xl font-bold text-[#1f1f5c]">{{ total_users }}</p>
-    </a>
-    <a href="{% url 'admin_checkins' %}" class="{{ card }}">
-      <p class="text-sm text-[#1f1f5c]">Total Check-ins</p>
-      <p class="mt-2 text-4xl font-bold text-[#1f1f5c]">{{ total_checkins }}</p>
-    </a>
-    <a href="{% url 'admin_appointments' %}" class="{{ card }}">
-      <p class="text-sm text-[#1f1f5c]">Total Appointments</p>
-      <p class="mt-2 text-4xl font-bold text-[#1f1f5c]">{{ total_appointments }}</p>
-    </a>
-    <a href="{% url 'followup_list' %}?status=active" class="{{ card }}">
-      <p class="text-sm text-[#1f1f5c]">Active Follow-ups</p>
-      <p class="mt-2 text-4xl font-bold text-[#1f1f5c]">{{ active_followups }}</p>
-    </a>
+      <p class="mt-2 text-sm text-[#1f1f5c]/80 sm:text-lg">
+        {% if is_system_admin %}
+          System-wide overview of users, check-ins, appointments, and follow-ups.
+        {% else %}
+          Overview of the students you are authorized to support.
+        {% endif %}
+      </p>
+    </div>
   </div>
-  {% endwith %}
 
-  <div class="mt-6 grid gap-6 lg:grid-cols-2 lg:items-start">
+  <!-- Dashboard Statistics -->
+  <section class="mt-7">
+    <div class="mb-4">
+      <h2 class="text-lg font-bold text-[#1f1f5c] sm:text-xl">
+        Dashboard Overview
+      </h2>
+      <p class="mt-1 text-sm text-[#68678e]">
+        A quick summary of the system's current records.
+      </p>
+    </div>
 
-    {# ---------- Recent check-ins ---------- #}
-    <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
-      <h2 class="text-lg font-bold text-[#1f1f5c]">Recent Check-ins</h2>
-      <div class="mt-4 divide-y divide-gray-100">
+    {% with card="sx-panel group flex h-full flex-col justify-between p-5 transition-all duration-200 hover:-translate-y-1 hover:shadow-md sm:p-6" %}
+    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+
+      <!-- Total Users -->
+      <a href="{% url 'admin_users' %}" class="{{ card }}">
+        <div class="flex items-center justify-between gap-3">
+          <p class="text-sm font-semibold text-[#68678e]">Total Users</p>
+          <span class="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[#eaf0fa] text-[#2e3a8f]">
+            <svg class="size-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m16 0v-2a4 4 0 0 0-3-3.87M14 3.13a4 4 0 0 1 0 7.75M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"/>
+            </svg>
+          </span>
+        </div>
+        <p class="mt-5 text-4xl font-bold text-[#1f1f5c]">{{ total_users }}</p>
+        <p class="mt-2 text-xs font-medium text-[#858ba5] group-hover:text-[#2e3a8f]">
+          View registered users →
+        </p>
+      </a>
+
+      <!-- Total Check-ins -->
+      <a href="{% url 'admin_checkins' %}" class="{{ card }}">
+        <div class="flex items-center justify-between gap-3">
+          <p class="text-sm font-semibold text-[#68678e]">Total Check-ins</p>
+          <span class="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[#eaf0fa] text-[#2e3a8f]">
+            <svg class="size-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>
+            </svg>
+          </span>
+        </div>
+        <p class="mt-5 text-4xl font-bold text-[#1f1f5c]">{{ total_checkins }}</p>
+        <p class="mt-2 text-xs font-medium text-[#858ba5] group-hover:text-[#2e3a8f]">
+          View check-in records →
+        </p>
+      </a>
+
+      <!-- Total Appointments -->
+      <a href="{% url 'admin_appointments' %}" class="{{ card }}">
+        <div class="flex items-center justify-between gap-3">
+          <p class="text-sm font-semibold text-[#68678e]">Total Appointments</p>
+          <span class="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[#eaf0fa] text-[#2e3a8f]">
+            <svg class="size-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <rect x="3" y="5" width="18" height="16" rx="2"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16 3v4M8 3v4M3 10h18"/>
+            </svg>
+          </span>
+        </div>
+        <p class="mt-5 text-4xl font-bold text-[#1f1f5c]">{{ total_appointments }}</p>
+        <p class="mt-2 text-xs font-medium text-[#858ba5] group-hover:text-[#2e3a8f]">
+          View appointments →
+        </p>
+      </a>
+
+      <!-- Active Follow-ups -->
+      <a href="{% url 'followup_list' %}?status=active" class="{{ card }}">
+        <div class="flex items-center justify-between gap-3">
+          <p class="text-sm font-semibold text-[#68678e]">Active Follow-ups</p>
+          <span class="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[#eaf0fa] text-[#2e3a8f]">
+            <svg class="size-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
+            </svg>
+          </span>
+        </div>
+        <p class="mt-5 text-4xl font-bold text-[#1f1f5c]">{{ active_followups }}</p>
+        <p class="mt-2 text-xs font-medium text-[#858ba5] group-hover:text-[#2e3a8f]">
+          View active follow-ups →
+        </p>
+      </a>
+
+    </div>
+    {% endwith %}
+  </section>
+
+  <!-- Recent Check-ins and Upcoming Appointments -->
+  <section class="mt-9 grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
+
+    <!-- Recent Check-ins -->
+    <div class="sx-panel h-full p-5 sm:p-6">
+      <div class="mb-4">
+        <h2 class="text-lg font-bold text-[#1f1f5c]">
+          Recent Check-ins
+        </h2>
+        <p class="mt-1 text-sm text-[#68678e]">
+          Latest student check-in records.
+        </p>
+      </div>
+
+      <div class="divide-y divide-[#e8edf5]">
         {% for row in recent_checkins %}
-          <a href="{% url 'admin_checkin_detail' row.checkin.pk %}" class="flex items-center justify-between gap-4 py-3 text-sm text-[#1f1f5c] hover:bg-[#1f1f5c]/5">
-            <span class="min-w-0">
-              <span class="block truncate font-medium">{{ row.student.get_full_name|default:row.student.username }}</span>
-              <span class="block text-xs text-gray-500">ID {{ row.student.username }}</span>
+          <a
+            href="{% url 'admin_checkin_detail' row.checkin.pk %}"
+            class="flex flex-wrap items-center justify-between gap-3 rounded-xl px-3 py-4 transition-colors hover:bg-[#f5f8fd]"
+          >
+            <span class="min-w-0 flex-1">
+              <span class="block truncate text-sm font-semibold text-[#1f1f5c]">
+                {{ row.student.get_full_name|default:row.student.username }}
+              </span>
+              <span class="mt-1 block text-xs text-[#858ba5]">
+                ID {{ row.student.username }}
+              </span>
             </span>
-            <span class="shrink-0 text-gray-600">
-              {% if row.overall is not None %}{{ row.overall|floatformat:1 }} / 5{% else %}Not scored{% endif %}
+
+            <span class="shrink-0 rounded-lg bg-[#eaf0fa] px-2.5 py-1.5 text-xs font-semibold text-[#2e3a8f]">
+              {% if row.overall is not None %}
+                {{ row.overall|floatformat:1 }} / 5
+              {% else %}
+                Not scored
+              {% endif %}
             </span>
-            <span class="shrink-0 text-gray-500">{{ row.checkin.completed_at|date:"M d, Y" }}</span>
+
+            <span class="shrink-0 text-xs text-[#858ba5]">
+              {{ row.checkin.completed_at|date:"M d, Y" }}
+            </span>
           </a>
         {% empty %}
-          <p class="py-6 text-center text-sm text-gray-500">No check-ins yet.</p>
+          <p class="py-8 text-center text-sm text-[#858ba5]">
+            No check-ins yet.
+          </p>
         {% endfor %}
       </div>
-      <a href="{% url 'admin_checkins' %}" class="mt-4 block text-right text-sm text-[#1f1f5c] underline">View All</a>
-    </section>
 
-    {# ---------- Upcoming appointments ---------- #}
-    <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
-      <h2 class="text-lg font-bold text-[#1f1f5c]">Upcoming Appointments</h2>
-      <div class="mt-4 divide-y divide-gray-100">
+      <a
+        href="{% url 'admin_checkins' %}"
+        class="mt-4 block border-t border-[#e8edf5] pt-4 text-right text-sm font-semibold text-[#2e3a8f] transition-colors hover:text-[#1f1f5c]"
+      >
+        View All Check-ins →
+      </a>
+    </div>
+
+    <!-- Upcoming Appointments -->
+    <div class="sx-panel h-full p-5 sm:p-6">
+      <div class="mb-4">
+        <h2 class="text-lg font-bold text-[#1f1f5c]">
+          Upcoming Appointments
+        </h2>
+        <p class="mt-1 text-sm text-[#68678e]">
+          Scheduled student appointments.
+        </p>
+      </div>
+
+      <div class="divide-y divide-[#e8edf5]">
         {% for a in upcoming_appointments %}
-          <div class="flex items-center justify-between gap-4 py-3 text-sm text-[#1f1f5c]">
-            <span class="min-w-0 truncate font-medium">{{ a.student.get_full_name|default:a.student.username }}</span>
-            <span class="shrink-0 text-gray-500">{{ a.date|date:"m/d/Y" }} {{ a.time|time:"g:i A" }}</span>
-            <span class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold {% if a.status == 'confirmed' %}bg-green-100 text-green-800{% else %}bg-yellow-100 text-yellow-800{% endif %}">
+          <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl px-3 py-4 transition-colors hover:bg-[#f5f8fd]">
+            <span class="min-w-0 flex-1 truncate text-sm font-semibold text-[#1f1f5c]">
+              {{ a.student.get_full_name|default:a.student.username }}
+            </span>
+
+            <span class="shrink-0 text-xs font-medium text-[#687694]">
+              {{ a.date|date:"m/d/Y" }} {{ a.time|time:"g:i A" }}
+            </span>
+
+            <span class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold {% if a.status == 'confirmed' %}bg-[#e5f3ec] text-[#28734f]{% else %}bg-[#eaf0fa] text-[#2e3a8f]{% endif %}">
               {{ a.get_status_display }}
             </span>
           </div>
         {% empty %}
-          <p class="py-6 text-center text-sm text-gray-500">No upcoming appointments.</p>
+          <p class="py-8 text-center text-sm text-[#858ba5]">
+            No upcoming appointments.
+          </p>
         {% endfor %}
       </div>
-      <a href="{% url 'admin_appointments' %}?tab=upcoming" class="mt-4 block text-right text-sm text-[#1f1f5c] underline">View All</a>
-    </section>
 
-    {# ---------- Recent activity ---------- #}
-    <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6 lg:col-span-2">
-      <h2 class="text-lg font-bold text-[#1f1f5c]">Recent Activity</h2>
-      <p class="text-sm text-gray-500">Latest follow-up status changes.</p>
-      <div class="mt-4 divide-y divide-gray-100">
-        {% for change in recent_activity %}
-          <a href="{% url 'followup_detail' change.follow_up_id %}" class="flex flex-wrap items-center justify-between gap-2 py-3 text-sm text-[#1f1f5c] hover:bg-[#1f1f5c]/5">
-            <span class="min-w-0">
-              <span class="font-medium">{{ change.follow_up.student.get_full_name|default:change.follow_up.student.username }}</span>
-              &mdash;
-              {% if change.from_status %}{{ change.from_label }} &rarr; {{ change.to_label }}{% else %}Follow-up created ({{ change.to_label }}){% endif %}
-            </span>
-            <span class="text-xs text-gray-500">
-              {% if change.changed_by %}by {{ change.changed_by.get_full_name|default:change.changed_by.username }} &middot; {% endif %}{{ change.changed_at|date:"M d, Y g:i A" }}
-            </span>
-          </a>
-        {% empty %}
-          <p class="py-6 text-center text-sm text-gray-500">No recent activity.</p>
-        {% endfor %}
-      </div>
-    </section>
+      <a
+        href="{% url 'admin_appointments' %}?tab=upcoming"
+        class="mt-4 block border-t border-[#e8edf5] pt-4 text-right text-sm font-semibold text-[#2e3a8f] transition-colors hover:text-[#1f1f5c]"
+      >
+        View All Appointments →
+      </a>
+    </div>
 
-  </div>
+  </section>
+
+  <!-- Recent Activity -->
+  <section class="sx-panel mt-5 p-5 sm:p-6">
+    <div class="mb-4">
+      <h2 class="text-lg font-bold text-[#1f1f5c]">
+        Recent Activity
+      </h2>
+      <p class="mt-1 text-sm text-[#68678e]">
+        Latest follow-up status changes.
+      </p>
+    </div>
+
+    <div class="divide-y divide-[#e8edf5]">
+      {% for change in recent_activity %}
+        <a
+          href="{% url 'followup_detail' change.follow_up_id %}"
+          class="flex flex-wrap items-center justify-between gap-3 rounded-xl px-3 py-4 text-sm transition-colors hover:bg-[#f5f8fd]"
+        >
+          <span class="min-w-0 flex-1 text-[#1f1f5c]">
+            <span class="font-semibold">
+              {{ change.follow_up.student.get_full_name|default:change.follow_up.student.username }}
+            </span>
+
+            <span class="mx-1 text-[#9aafd2]">&mdash;</span>
+
+            <span class="text-[#687694]">
+              {% if change.from_status %}
+                {{ change.from_label }} &rarr; {{ change.to_label }}
+              {% else %}
+                Follow-up created ({{ change.to_label }})
+              {% endif %}
+            </span>
+          </span>
+
+          <span class="text-xs text-[#858ba5]">
+            {% if change.changed_by %}
+              by {{ change.changed_by.get_full_name|default:change.changed_by.username }} &middot;
+            {% endif %}
+            {{ change.changed_at|date:"M d, Y g:i A" }}
+          </span>
+        </a>
+      {% empty %}
+        <p class="py-8 text-center text-sm text-[#858ba5]">
+          No recent activity.
+        </p>
+      {% endfor %}
+    </div>
+  </section>
+
 </div>
 {% endblock %}

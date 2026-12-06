@@ -1,108 +1,257 @@
+
 {% extends "base.html" %}
 {% load static %}
 
 {% block title %}Results Matrix · Serenify{% endblock %}
 
 {% block content %}
-<div class="max-w-6xl px-4 py-6 sm:px-8 lg:px-12 lg:py-10">
+<div class="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 lg:px-10 lg:py-8">
 
-  <a href="{% url 'admin_checkins' %}" class="text-sm font-semibold text-[#1f1f5c] underline">&larr; Back to check-ins</a>
+  <!-- Page Header -->
+  <div class="sx-hero">
+    <div class="sx-hero-text">
+      <span class="inline-flex items-center rounded-full bg-white/70 px-3 py-1 text-xs font-semibold text-[#526fa8]">
+        Student Wellbeing Records
+      </span>
 
-  <h1 class="mt-4 text-2xl font-bold text-[#1f1f5c] sm:text-3xl">Results Matrix</h1>
-  <p class="mt-1 text-base text-[#1f1f5c] sm:text-lg">
-    Each row is a student you are authorized to view. Each column is one of their recent check-ins, newest first.
-  </p>
-  <p class="mt-2 text-sm text-gray-500">
-    Scores run from 1 to 5. Higher means more positive self-reported wellbeing. They describe a student's own answers and are not diagnoses.
-  </p>
+      <h1 class="mt-3 text-2xl font-bold text-[#1f1f5c] sm:text-3xl">
+        Results Matrix
+      </h1>
 
-  <form method="get" class="mt-6 flex flex-wrap items-end gap-3">
-    <div>
-      <label for="category" class="block text-sm font-semibold text-[#1f1f5c]">Show</label>
-      <select id="category" name="category"
-              class="mt-1 rounded-xl border border-gray-300 bg-white px-4 py-2 text-sm text-[#1f1f5c]">
-        <option value="">Overall wellbeing</option>
-        {% for c in categories %}
-        <option value="{{ c }}" {% if c == category %}selected{% endif %}>{{ c }}</option>
-        {% endfor %}
-      </select>
+      <p class="mt-2 text-sm leading-relaxed text-[#526fa8] sm:text-base">
+        View and compare students' recent self-reported check-in results.
+      </p>
     </div>
-    <button type="submit"
-            class="rounded-xl bg-[#1f1f5c] px-6 py-2 text-sm font-semibold text-white transition hover:opacity-90">
-      Apply
-    </button>
-  </form>
+  </div>
 
-  <section class="mt-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
-    <div class="table-scroll overflow-x-auto" tabindex="0" role="region" aria-label="Table (scrolls sideways on small screens)">
+  <!-- Back Link -->
+  <div class="mt-5">
+    <a href="{% url 'admin_checkins' %}"
+       class="inline-flex items-center gap-2 text-sm font-semibold text-[#526fa8] transition hover:text-[#1f1f5c]">
+      <span aria-hidden="true">&larr;</span>
+      Back to check-ins
+    </a>
+  </div>
+
+  <!-- Information -->
+  <div class="mt-5 rounded-2xl border border-[#dce4f0] bg-[#eaf0fa] p-4 sm:p-5">
+    <div class="flex items-start gap-3">
+      <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#526fa8]">
+        <svg class="size-5" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 11v5M12 8h.01"/>
+        </svg>
+      </div>
+
+      <div>
+        <p class="font-semibold text-[#1f1f5c]">Understanding the results</p>
+        <p class="mt-1 text-sm leading-relaxed text-[#526fa8]">
+          Each row is a student you are authorized to view. Each column is one of their recent check-ins, newest first.
+          Scores run from 1 to 5. Higher means more positive self-reported wellbeing.
+          These scores describe a student's own answers and are not diagnoses.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Category Filter -->
+  <section class="mt-6 rounded-3xl border border-[#dce4f0] bg-white p-5 shadow-sm sm:p-6">
+    <div class="mb-4">
+      <h2 class="text-lg font-bold text-[#1f1f5c]">Filter Results</h2>
+      <p class="mt-1 text-sm text-[#858ba5]">
+        Choose which wellbeing category you want to display.
+      </p>
+    </div>
+
+    <form method="get" class="flex flex-col gap-3 sm:flex-row sm:items-end">
+      <div class="w-full sm:max-w-sm">
+        <label for="category" class="block text-sm font-semibold text-[#1f1f5c]">
+          Show
+        </label>
+
+        <select id="category" name="category"
+                class="mt-2 w-full rounded-xl border border-[#dce4f0] bg-[#f8faff] px-4 py-3 text-sm text-[#1f1f5c] outline-none transition focus:border-[#526fa8] focus:ring-2 focus:ring-[#526fa8]/15">
+          <option value="">Overall wellbeing</option>
+          {% for c in categories %}
+            <option value="{{ c }}" {% if c == category %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <button type="submit"
+              class="inline-flex items-center justify-center rounded-xl bg-[#1f1f5c] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#2e3a8f]">
+        Apply Filter
+      </button>
+    </form>
+  </section>
+
+  <!-- Results Matrix -->
+  <section class="mt-6 overflow-hidden rounded-3xl border border-[#dce4f0] bg-white shadow-sm">
+
+    <div class="border-b border-[#e8edf5] px-5 py-5 sm:px-6">
+      <h2 class="text-lg font-bold text-[#1f1f5c]">Student Results</h2>
+      <p class="mt-1 text-sm text-[#858ba5]">
+        Select a student's name or score to view the corresponding records.
+      </p>
+    </div>
+
+    <!-- Score Legend -->
+    <div class="flex flex-wrap items-center gap-x-5 gap-y-3 border-b border-[#e8edf5] bg-[#f8faff] px-5 py-4 sm:px-6">
+      <span class="text-xs font-bold uppercase tracking-wide text-[#858ba5]">
+        Score Guide
+      </span>
+
+      <div class="flex items-center gap-2">
+        <span class="size-3 rounded-full bg-green-500"></span>
+        <span class="text-xs font-medium text-[#526fa8]">High</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span class="size-3 rounded-full bg-amber-400"></span>
+        <span class="text-xs font-medium text-[#526fa8]">Mid</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span class="size-3 rounded-full bg-red-400"></span>
+        <span class="text-xs font-medium text-[#526fa8]">Low</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span class="size-3 rounded-full bg-gray-300"></span>
+        <span class="text-xs font-medium text-[#526fa8]">No score</span>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-scroll overflow-x-auto" tabindex="0" role="region"
+         aria-label="Table (scrolls sideways on small screens)">
+
       <table class="w-full min-w-[44rem] text-left text-[#1f1f5c]">
-        <thead>
-          <tr class="border-b border-gray-200 text-sm">
-            <th class="py-3 pr-4 font-bold">Student</th>
+        <thead class="bg-[#f5f7fc]">
+          <tr class="border-b border-[#e8edf5] text-xs uppercase tracking-wide text-[#858ba5]">
+            <th class="sticky left-0 z-10 bg-[#f5f7fc] px-5 py-4 font-bold sm:px-6">
+              Student
+            </th>
+
             {% for label in columns %}
-            <th class="py-3 pr-3 font-bold">{{ label }}</th>
+              <th class="whitespace-nowrap px-4 py-4 font-bold">
+                {{ label }}
+              </th>
             {% endfor %}
           </tr>
         </thead>
-        <tbody class="divide-y divide-gray-100">
+
+        <tbody class="divide-y divide-[#edf0f6]">
           {% for row in rows %}
-          <tr>
-            <td class="py-3 pr-4 text-sm font-medium">
-              <a href="{% url 'student_results' row.student.pk %}" class="font-semibold underline">
-                {{ row.student.get_full_name|default:row.student.username }}
-              </a>
-            </td>
-            {% for cell in row.cells %}
-            <td class="py-3 pr-3 align-top">
-              {% if cell %}
-              <a href="{% url 'admin_checkin_detail' cell.checkin.pk %}"
-                 class="block rounded-xl px-3 py-2 text-sm transition hover:opacity-80
-                   {% if cell.value is None %}bg-gray-50 text-gray-500
-                   {% elif cell.band == 'high' %}bg-green-100 text-green-800
-                   {% elif cell.band == 'mid' %}bg-yellow-100 text-yellow-800
-                   {% else %}bg-red-100 text-red-800{% endif %}">
-                <span class="block text-base font-bold">
-                  {% if cell.value is None %}
-                    <span tabindex="0"
-                          title="{% if category %}Not asked in this check-in{% else %}No scored answers in this check-in{% endif %}"
-                          aria-label="{% if category %}Not asked in this check-in{% else %}No scored answers in this check-in{% endif %}">&mdash;</span>
-                  {% else %}{{ cell.value|floatformat:1 }}{% endif %}
-                </span>
-                <span class="block text-xs">{{ cell.date|date:"M d, Y" }}</span>
-                {% if cell.delta is not None %}
-                <span class="block text-xs font-semibold" title="Change since the previous check-in">
-                  {% if cell.delta > 0 %}&#9650; +{{ cell.delta|floatformat:1 }}
-                  {% elif cell.delta < 0 %}&#9660; {{ cell.delta|floatformat:1 }}
-                  {% else %}&#9644; 0.0{% endif %}
-                </span>
-                {% endif %}
-              </a>
-              {% endif %}
-            </td>
-            {% endfor %}
-          </tr>
+            <tr class="transition hover:bg-[#f8faff]">
+
+              <!-- Student -->
+              <td class="sticky left-0 z-10 bg-white px-5 py-4 sm:px-6">
+                <a href="{% url 'student_results' row.student.pk %}"
+                   class="font-semibold text-[#2e3a8f] underline decoration-[#c5d2e8] underline-offset-4 transition hover:text-[#1f1f5c]">
+                  {{ row.student.get_full_name|default:row.student.username }}
+                </a>
+              </td>
+
+              <!-- Check-in Scores -->
+              {% for cell in row.cells %}
+                <td class="px-4 py-4 align-top">
+                  {% if cell %}
+                    <a href="{% url 'admin_checkin_detail' cell.checkin.pk %}"
+                       class="block min-w-[6.5rem] rounded-2xl px-3 py-3 transition hover:opacity-80
+                       {% if cell.value is None %}border border-gray-200 bg-gray-50 text-gray-500
+                       {% elif cell.band == 'high' %}border border-green-200 bg-green-50 text-green-800
+                       {% elif cell.band == 'mid' %}border border-amber-200 bg-amber-50 text-amber-800
+                       {% else %}border border-red-200 bg-red-50 text-red-800{% endif %}">
+
+                      <span class="block text-lg font-bold">
+                        {% if cell.value is None %}
+                          <span tabindex="0"
+                                title="{% if category %}Not asked in this check-in{% else %}No scored answers in this check-in{% endif %}"
+                                aria-label="{% if category %}Not asked in this check-in{% else %}No scored answers in this check-in{% endif %}">&mdash;</span>
+                        {% else %}
+                          {{ cell.value|floatformat:1 }}
+                        {% endif %}
+                      </span>
+
+                      <span class="mt-1 block whitespace-nowrap text-xs opacity-80">
+                        {{ cell.date|date:"M d, Y" }}
+                      </span>
+
+                      {% if cell.delta is not None %}
+                        <span class="mt-1 block whitespace-nowrap text-xs font-semibold"
+                              title="Change since the previous check-in">
+                          {% if cell.delta > 0 %}
+                            &#9650; +{{ cell.delta|floatformat:1 }}
+                          {% elif cell.delta < 0 %}
+                            &#9660; {{ cell.delta|floatformat:1 }}
+                          {% else %}
+                            &#9644; 0.0
+                          {% endif %}
+                        </span>
+                      {% endif %}
+                    </a>
+                  {% endif %}
+                </td>
+              {% endfor %}
+            </tr>
+
           {% empty %}
-          <tr>
-            <td colspan="{{ columns|length|add:1 }}" class="py-8 text-center text-sm text-gray-500">
-              No check-ins to show.
-            </td>
-          </tr>
+            <tr>
+              <td colspan="{{ columns|length|add:1 }}" class="px-5 py-14 text-center">
+                <div class="mx-auto flex size-14 items-center justify-center rounded-2xl bg-[#eaf0fa] text-[#526fa8]">
+                  <svg class="size-7" viewBox="0 0 24 24" fill="none"
+                       stroke="currentColor" stroke-width="1.7"
+                       stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 3v18h18"/>
+                    <path d="m7 14 4-4 4 4 6-7"/>
+                  </svg>
+                </div>
+
+                <p class="mt-4 font-semibold text-[#1f1f5c]">No check-ins to show.</p>
+                <p class="mt-1 text-sm text-[#858ba5]">
+                  There are currently no results available for this view.
+                </p>
+              </td>
+            </tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
 
+    <!-- Pagination -->
     {% if page.has_other_pages %}
-    <div class="mt-4 flex items-center justify-between text-sm text-[#1f1f5c]">
-      {% if page.has_previous %}
-        <a href="?{% if category %}category={{ category|urlencode }}&{% endif %}page={{ page.previous_page_number }}" class="font-semibold underline">Previous</a>
-      {% else %}<span></span>{% endif %}
-      <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
-      {% if page.has_next %}
-        <a href="?{% if category %}category={{ category|urlencode }}&{% endif %}page={{ page.next_page_number }}" class="font-semibold underline">Next</a>
-      {% else %}<span></span>{% endif %}
-    </div>
+      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[#e8edf5] px-5 py-4 sm:px-6">
+
+        {% if page.has_previous %}
+          <a href="?{% if category %}category={{ category|urlencode }}&{% endif %}page={{ page.previous_page_number }}"
+             class="inline-flex items-center gap-2 rounded-xl border border-[#dce4f0] px-4 py-2 text-sm font-semibold text-[#526fa8] transition hover:bg-[#f5f7fc]">
+            <span aria-hidden="true">&larr;</span>
+            Previous
+          </a>
+        {% else %}
+          <span></span>
+        {% endif %}
+
+        <span class="text-sm font-medium text-[#858ba5]">
+          Page {{ page.number }} of {{ page.paginator.num_pages }}
+        </span>
+
+        {% if page.has_next %}
+          <a href="?{% if category %}category={{ category|urlencode }}&{% endif %}page={{ page.next_page_number }}"
+             class="inline-flex items-center gap-2 rounded-xl border border-[#dce4f0] px-4 py-2 text-sm font-semibold text-[#526fa8] transition hover:bg-[#f5f7fc]">
+            Next
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        {% else %}
+          <span></span>
+        {% endif %}
+
+      </div>
     {% endif %}
+
   </section>
 </div>
 {% endblock %}

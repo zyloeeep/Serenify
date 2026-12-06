@@ -1,181 +1,330 @@
+
 {% extends "base.html" %}
 {% load static %}
 
 {% block content %}
-<div class="max-w-6xl px-4 py-6 sm:px-8 lg:px-12 lg:py-10">
-  <h1 class="text-2xl font-bold text-[#1f1f5c] sm:text-3xl">My Profile</h1>
-  <p class="mt-1 text-sm text-gray-500">Manage your personal information and account settings.</p>
+<div class="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 lg:px-10 lg:py-8">
 
-  <div class="mt-8 grid gap-6 lg:grid-cols-3">
+    <!-- Page Header -->
+    <div class="relative overflow-hidden rounded-3xl border border-[#dfe6f2] bg-gradient-to-br from-[#eef3fc] via-[#f8faff] to-[#ffffff] p-5 shadow-sm sm:p-7">
 
-    <!-- LEFT: profile summary -->
-    <aside class="flex flex-col gap-6 lg:col-span-1">
-      <div class="rounded-2xl bg-white p-6 text-center shadow-sm ring-1 ring-black/5">
-        <div class="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-[#2E3892] text-4xl font-bold text-white">
-          {{ user.first_name|default:user.username|slice:":1"|upper }}
-        </div>
-        <h2 class="mt-4 break-words text-xl font-bold text-[#1f1f5c]">
-          {{ user.first_name|default:user.username }}
-        </h2>
-        <span class="mt-2 inline-block rounded-full bg-[#e8ebfa] px-3 py-1 text-sm font-semibold text-[#2E3892]">
-          {% if user.is_staff %}Admin{% else %}Student{% endif %}
-        </span>
+        <div class="relative z-10">
+            <span class="inline-flex rounded-full bg-white px-3 py-1.5 text-xs font-bold tracking-wide text-[#2e3a8f] shadow-sm">
+                ACCOUNT SETTINGS
+            </span>
 
-        <dl class="mt-6 space-y-3 border-t border-gray-100 pt-4 text-left text-sm">
-          <div class="flex justify-between">
-            <dt class="text-gray-500">Member since</dt>
-            <dd class="font-semibold text-[#1f1f5c]">{{ user.date_joined|date:"M Y" }}</dd>
-          </div>
-          <div class="flex justify-between">
-            <dt class="text-gray-500">Last login</dt>
-            <dd class="font-semibold text-[#1f1f5c]">{{ user.last_login|date:"M d, g:i A"|default:"—" }}</dd>
-          </div>
-        </dl>
-      </div>
+            <h1 class="mt-3 text-2xl font-bold text-[#1f1f5c] sm:text-3xl">
+                My Profile
+            </h1>
 
-      <!-- Security -->
-      <div class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-black/5">
-        <h3 class="text-base font-bold text-[#1f1f5c]">Security</h3>
-        <p class="mt-1 text-sm text-gray-500">Keep your account safe.</p>
-        <a href="{% url 'password_change' %}"
-          class="mt-4 block rounded-xl border-[1.5px] border-[#2E3892] px-4 py-2.5 text-center text-sm font-semibold text-[#2E3892] hover:bg-[#e8ebfa]">
-          Change Password
-        </a>
-      </div>
-    </aside>
-
-    <!-- RIGHT: details -->
-    <div class="flex flex-col gap-6 lg:col-span-2">
-
-      <!-- Form card -->
-      <form method="post" id="profileForm" class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-black/5 sm:p-8">
-        {% csrf_token %}
-
-        <h3 class="text-lg font-bold text-[#1f1f5c]">Personal Information</h3>
-
-        <div class="mt-6 grid gap-5 md:grid-cols-2">
-
-          <div class="flex flex-col gap-2">
-            <label for="nameInput" class="text-sm font-semibold text-[#1f1f5c]">Name</label>
-            <input id="nameInput" type="text" name="name" value="{{ user.first_name }}" readonly data-editable
-              class="h-12 w-full rounded-xl border-[1.5px] border-[#bdbdbd] bg-white pl-5 text-base text-[#26205F] focus:outline-none read-only:cursor-default read-only:bg-gray-50 read-only:caret-transparent [&:not([readonly])]:border-[#2E3892]">
-          </div>
-
-          <!-- ID is never editable: no data-editable on this input -->
-          <div class="flex flex-col gap-2">
-            <label for="idInput" class="text-sm font-semibold text-[#1f1f5c]">{% if user.is_staff %}Admin ID{% else %}Student ID{% endif %}</label>
-            <input id="idInput" type="text" name="student_id" value="{{ user.username }}" readonly
-              class="h-12 w-full cursor-default rounded-xl border-[1.5px] border-[#bdbdbd] bg-gray-50 pl-5 text-base text-[#26205F] caret-transparent focus:outline-none">
-          </div>
-
-          <div class="flex flex-col gap-2 md:col-span-2">
-            <label for="emailInput" class="text-sm font-semibold text-[#1f1f5c]">Email</label>
-            <input id="emailInput" type="email" name="email" value="{{ user.email }}" readonly data-editable
-              class="h-12 w-full rounded-xl border-[1.5px] border-[#bdbdbd] bg-white pl-5 text-base text-[#26205F] focus:outline-none read-only:cursor-default read-only:bg-gray-50 read-only:caret-transparent [&:not([readonly])]:border-[#2E3892]">
-          </div>
-
+            <p class="mt-2 max-w-xl text-sm leading-relaxed text-[#686d8c] sm:text-base">
+                Manage your personal information and account settings in one place.
+            </p>
         </div>
 
-        {% if user.is_staff %}
-        <div class="mt-8 border-t border-gray-100 pt-6">
-          <h3 class="text-lg font-bold text-[#1f1f5c]">Counselor details</h3>
-          <p class="mt-1 text-sm text-gray-500">Shown to students when they book.</p>
+        <div class="pointer-events-none absolute -right-8 -top-10 size-40 rounded-full bg-[#b9c9e8]/30 blur-2xl"></div>
+        <div class="pointer-events-none absolute -bottom-12 right-20 size-36 rounded-full bg-[#dfe8f7]/70 blur-2xl"></div>
 
-          <div class="mt-6 grid gap-5 md:grid-cols-2">
-
-            <div class="flex flex-col gap-2 md:col-span-2">
-              <label for="specializationInput" class="text-sm font-semibold text-[#1f1f5c]">Specialization</label>
-              <input id="specializationInput" type="text" name="specialization" value="{{ counselor.specialization|default:'' }}" placeholder="Not set yet" readonly data-editable
-                class="h-12 w-full rounded-xl border-[1.5px] border-[#bdbdbd] bg-white pl-5 text-base text-[#26205F] placeholder:text-gray-400 focus:outline-none read-only:cursor-default read-only:bg-gray-50 read-only:caret-transparent [&:not([readonly])]:border-[#2E3892]">
-            </div>
-
-            <div class="flex flex-col gap-2">
-              <label for="officeInput" class="text-sm font-semibold text-[#1f1f5c]">Office location</label>
-              <input id="officeInput" type="text" name="office_location" value="{{ counselor.office_location|default:'' }}" placeholder="Not set yet" readonly data-editable
-                class="h-12 w-full rounded-xl border-[1.5px] border-[#bdbdbd] bg-white pl-5 text-base text-[#26205F] placeholder:text-gray-400 focus:outline-none read-only:cursor-default read-only:bg-gray-50 read-only:caret-transparent [&:not([readonly])]:border-[#2E3892]">
-            </div>
-
-            <div class="flex flex-col gap-2">
-              <label for="contactInput" class="text-sm font-semibold text-[#1f1f5c]">Contact number</label>
-              <input id="contactInput" type="tel" name="contact_number" value="{{ counselor.contact_number|default:'' }}" placeholder="Not set yet" readonly data-editable
-                class="h-12 w-full rounded-xl border-[1.5px] border-[#bdbdbd] bg-white pl-5 text-base text-[#26205F] placeholder:text-gray-400 focus:outline-none read-only:cursor-default read-only:bg-gray-50 read-only:caret-transparent [&:not([readonly])]:border-[#2E3892]">
-            </div>
-
-          </div>
+        <div class="pointer-events-none absolute bottom-3 right-6 hidden text-6xl font-bold text-[#2e3a8f]/10 sm:block">
+            ♡
         </div>
-        {% else %}
-        <div class="mt-8 border-t border-gray-100 pt-6">
-          <h3 class="text-lg font-bold text-[#1f1f5c]">Student details</h3>
-          <p class="mt-1 text-sm text-gray-500">Helps your counselor know you better.</p>
-
-          <div class="mt-6 grid gap-5 md:grid-cols-2">
-
-            <div class="flex flex-col gap-2">
-              <label for="courseInput" class="text-sm font-semibold text-[#1f1f5c]">Course</label>
-              <input id="courseInput" type="text" name="course" value="{{ student.course|default:'' }}" placeholder="e.g. BS Information Technology" readonly data-editable
-                class="h-12 w-full rounded-xl border-[1.5px] border-[#bdbdbd] bg-white pl-5 text-base text-[#26205F] placeholder:text-gray-400 focus:outline-none read-only:cursor-default read-only:bg-gray-50 read-only:caret-transparent [&:not([readonly])]:border-[#2E3892]">
-            </div>
-
-            <div class="flex flex-col gap-2">
-              <label for="yearInput" class="text-sm font-semibold text-[#1f1f5c]">Year level</label>
-              <input id="yearInput" type="text" name="year_level" value="{{ student.year_level|default:'' }}" placeholder="e.g. 3rd Year" readonly data-editable
-                class="h-12 w-full rounded-xl border-[1.5px] border-[#bdbdbd] bg-white pl-5 text-base text-[#26205F] placeholder:text-gray-400 focus:outline-none read-only:cursor-default read-only:bg-gray-50 read-only:caret-transparent [&:not([readonly])]:border-[#2E3892]">
-            </div>
-
-            <div class="flex flex-col gap-2 md:col-span-2">
-              <label for="studentContactInput" class="text-sm font-semibold text-[#1f1f5c]">Contact number</label>
-              <input id="studentContactInput" type="tel" name="contact_number" value="{{ student.contact_number|default:'' }}" placeholder="e.g. 0917 123 4567" readonly data-editable
-                class="h-12 w-full rounded-xl border-[1.5px] border-[#bdbdbd] bg-white pl-5 text-base text-[#26205F] placeholder:text-gray-400 focus:outline-none read-only:cursor-default read-only:bg-gray-50 read-only:caret-transparent [&:not([readonly])]:border-[#2E3892]">
-            </div>
-
-            <div class="flex flex-col gap-2 md:col-span-2">
-              <label for="facebookInput" class="text-sm font-semibold text-[#1f1f5c]">Facebook profile link</label>
-              <input id="facebookInput" type="url" name="facebook_url" value="{{ student.facebook_url|default:'' }}" placeholder="https://facebook.com/your.name" readonly data-editable
-                class="h-12 w-full rounded-xl border-[1.5px] border-[#bdbdbd] bg-white pl-5 text-base text-[#26205F] placeholder:text-gray-400 focus:outline-none read-only:cursor-default read-only:bg-gray-50 read-only:caret-transparent [&:not([readonly])]:border-[#2E3892]">
-              <p class="text-sm text-gray-500">Optional. Your counselor can use it to reach you.</p>
-            </div>
-
-          </div>
-        </div>
-        {% endif %}
-
-        <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-          <button type="submit" id="editBtn"
-            class="w-full rounded-xl bg-[#2E3892] px-8 py-3 text-base font-semibold uppercase text-white hover:bg-[#252d78] sm:w-auto">
-            Edit Profile
-          </button>
-          <button type="button" id="cancelBtn"
-            class="hidden w-full rounded-xl border-[1.5px] border-gray-300 px-8 py-3 text-base font-semibold uppercase text-gray-600 hover:bg-gray-50 sm:w-auto">
-            Cancel
-          </button>
-        </div>
-      </form>
-
     </div>
-  </div>
+
+    <div class="mt-8 grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+
+        <!-- LEFT: Profile Summary -->
+        <aside class="flex flex-col gap-6 lg:col-span-1">
+
+            <!-- Profile Card -->
+            <div class="overflow-hidden rounded-3xl border border-[#e1e7f1] bg-white shadow-[0_12px_32px_-22px_rgba(31,31,92,0.3)]">
+
+                <div class="h-24 bg-gradient-to-r from-[#2e3a8f] via-[#5b4bd1] to-[#8a6ae0]"></div>
+
+                <div class="px-5 pb-6 text-center sm:px-6">
+
+                    <div class="-mt-12 mx-auto flex size-24 items-center justify-center rounded-full border-4 border-white bg-gradient-to-br from-[#2e3a8f] to-[#1f1f5c] text-4xl font-bold text-white shadow-md">
+                        {{ user.first_name|default:user.username|slice:":1"|upper }}
+                    </div>
+
+                    <h2 class="mt-4 break-words text-xl font-bold text-[#1f1f5c]">
+                        {{ user.first_name|default:user.username }}
+                    </h2>
+
+                    <span class="mt-2 inline-flex items-center rounded-full bg-[#dfe8f7] px-4 py-1.5 text-xs font-bold text-[#2e3a8f]">
+                        {% if user.is_staff %}Admin{% else %}Student{% endif %}
+                    </span>
+
+                    <div class="mt-6 border-t border-[#edf0f6] pt-5 text-left">
+
+                        <div class="flex items-center justify-between gap-3 py-2">
+                            <span class="text-sm text-[#858ba5]">Member since</span>
+                            <span class="text-right text-sm font-semibold text-[#1f1f5c]">
+                                {{ user.date_joined|date:"M Y" }}
+                            </span>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-3 py-2">
+                            <span class="text-sm text-[#858ba5]">Last login</span>
+                            <span class="text-right text-sm font-semibold text-[#1f1f5c]">
+                                {{ user.last_login|date:"M d, g:i A"|default:"—" }}
+                            </span>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security Card -->
+            <div class="rounded-3xl border border-[#e1e7f1] bg-gradient-to-br from-white to-[#f3f6fc] p-5 shadow-[0_12px_32px_-22px_rgba(31,31,92,0.3)] sm:p-6">
+
+                <div class="flex items-center gap-3">
+
+                    <div class="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#dfe8f7] text-[#2e3a8f]">
+                        <svg class="size-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3 4.5 6v5.5c0 4.5 3.1 7.7 7.5 9.5 4.4-1.8 7.5-5 7.5-9.5V6L12 3Z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m9 12 2 2 4-4"/>
+                        </svg>
+                    </div>
+
+                    <div>
+                        <h3 class="text-base font-bold text-[#1f1f5c]">Security</h3>
+                        <p class="text-xs text-[#858ba5]">Keep your account safe.</p>
+                    </div>
+
+                </div>
+
+                <a href="{% url 'password_change' %}"
+                    class="mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-[#cbd6ea] bg-white px-4 py-3 text-sm font-bold text-[#2e3a8f] transition-all duration-200 hover:border-[#2e3a8f] hover:bg-[#dfe8f7] hover:shadow-sm">
+
+                    Change Password
+
+                    <svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M7 7h10v10"/>
+                    </svg>
+
+                </a>
+            </div>
+        </aside>
+
+        <!-- RIGHT: Profile Details -->
+        <div class="min-w-0 lg:col-span-2">
+
+            <form method="post" id="profileForm"
+                class="overflow-hidden rounded-3xl border border-[#e1e7f1] bg-white shadow-[0_12px_32px_-22px_rgba(31,31,92,0.3)]">
+
+                {% csrf_token %}
+
+                <!-- Form Header -->
+                <div class="border-b border-[#e8edf5] bg-gradient-to-r from-[#f3f6fc] to-[#ffffff] px-5 py-5 sm:px-8">
+
+                    <div class="flex items-center gap-3">
+
+                        <div class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#dfe8f7] text-[#2e3a8f]">
+                            <svg class="size-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.5 7.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0ZM4 20a8 8 0 0 1 16 0"/>
+                            </svg>
+                        </div>
+
+                        <div>
+                            <h3 class="text-lg font-bold text-[#1f1f5c]">Personal Information</h3>
+                            <p class="text-xs text-[#858ba5]">Your basic account information</p>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="p-5 sm:p-8">
+
+                    <!-- Basic Information -->
+                    <div class="grid gap-5 md:grid-cols-2">
+
+                        <div class="flex flex-col gap-2">
+                            <label for="nameInput" class="text-sm font-bold text-[#30366f]">Name</label>
+
+                            <input id="nameInput" type="text" name="name" value="{{ user.first_name }}" readonly data-editable
+                                class="h-12 w-full rounded-xl border border-[#dce3ef] bg-[#f7f9fd] px-4 text-sm text-[#26205F] transition-all placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#9db3dc]/50 read-only:cursor-default read-only:caret-transparent [&:not([readonly])]:border-[#2e3a8f] [&:not([readonly])]:bg-white">
+                        </div>
+
+                        <div class="flex flex-col gap-2">
+                            <label for="idInput" class="text-sm font-bold text-[#30366f]">
+                                {% if user.is_staff %}Admin ID{% else %}Student ID{% endif %}
+                            </label>
+
+                            <input id="idInput" type="text" name="student_id" value="{{ user.username }}" readonly
+                                class="h-12 w-full cursor-default rounded-xl border border-[#dce3ef] bg-[#edf1f8] px-4 text-sm text-[#777d98] caret-transparent focus:outline-none">
+
+                            <p class="text-xs text-[#969bb0]">This ID cannot be changed.</p>
+                        </div>
+
+                        <div class="flex flex-col gap-2 md:col-span-2">
+                            <label for="emailInput" class="text-sm font-bold text-[#30366f]">Email</label>
+
+                            <input id="emailInput" type="email" name="email" value="{{ user.email }}" readonly data-editable
+                                class="h-12 w-full rounded-xl border border-[#dce3ef] bg-[#f7f9fd] px-4 text-sm text-[#26205F] transition-all focus:outline-none focus:ring-2 focus:ring-[#9db3dc]/50 read-only:cursor-default read-only:caret-transparent [&:not([readonly])]:border-[#2e3a8f] [&:not([readonly])]:bg-white">
+                        </div>
+
+                    </div>
+
+                    {% if user.is_staff %}
+
+                    <!-- Counselor Details -->
+                    <div class="mt-9 border-t border-[#e8edf5] pt-7">
+
+                        <div class="mb-6">
+                            <span class="text-xs font-bold uppercase tracking-wider text-[#7086b4]">
+                                Professional Information
+                            </span>
+
+                            <h3 class="mt-1 text-lg font-bold text-[#1f1f5c]">
+                                Counselor Details
+                            </h3>
+
+                            <p class="mt-1 text-sm text-[#858ba5]">
+                                Information shown to students when they book.
+                            </p>
+                        </div>
+
+                        <div class="grid gap-5 md:grid-cols-2">
+
+                            <div class="flex flex-col gap-2 md:col-span-2">
+                                <label for="specializationInput" class="text-sm font-bold text-[#30366f]">Specialization</label>
+
+                                <input id="specializationInput" type="text" name="specialization" value="{{ counselor.specialization|default:'' }}" placeholder="Not set yet" readonly data-editable
+                                    class="h-12 w-full rounded-xl border border-[#dce3ef] bg-[#f7f9fd] px-4 text-sm text-[#26205F] transition-all placeholder:text-[#969bb0] focus:outline-none focus:ring-2 focus:ring-[#9db3dc]/50 read-only:cursor-default read-only:caret-transparent [&:not([readonly])]:border-[#2e3a8f] [&:not([readonly])]:bg-white">
+                            </div>
+
+                            <div class="flex flex-col gap-2">
+                                <label for="officeInput" class="text-sm font-bold text-[#30366f]">Office location</label>
+
+                                <input id="officeInput" type="text" name="office_location" value="{{ counselor.office_location|default:'' }}" placeholder="Not set yet" readonly data-editable
+                                    class="h-12 w-full rounded-xl border border-[#dce3ef] bg-[#f7f9fd] px-4 text-sm text-[#26205F] transition-all placeholder:text-[#969bb0] focus:outline-none focus:ring-2 focus:ring-[#9db3dc]/50 read-only:cursor-default read-only:caret-transparent [&:not([readonly])]:border-[#2e3a8f] [&:not([readonly])]:bg-white">
+                            </div>
+
+                            <div class="flex flex-col gap-2">
+                                <label for="contactInput" class="text-sm font-bold text-[#30366f]">Contact number</label>
+
+                                <input id="contactInput" type="tel" name="contact_number" value="{{ counselor.contact_number|default:'' }}" placeholder="Not set yet" readonly data-editable
+                                    class="h-12 w-full rounded-xl border border-[#dce3ef] bg-[#f7f9fd] px-4 text-sm text-[#26205F] transition-all placeholder:text-[#969bb0] focus:outline-none focus:ring-2 focus:ring-[#9db3dc]/50 read-only:cursor-default read-only:caret-transparent [&:not([readonly])]:border-[#2e3a8f] [&:not([readonly])]:bg-white">
+                            </div>
+
+                        </div>
+                    </div>
+
+                    {% else %}
+
+                    <!-- Student Details -->
+                    <div class="mt-9 border-t border-[#e8edf5] pt-7">
+
+                        <div class="mb-6">
+                            <span class="text-xs font-bold uppercase tracking-wider text-[#7086b4]">
+                                Academic Information
+                            </span>
+
+                            <h3 class="mt-1 text-lg font-bold text-[#1f1f5c]">
+                                Student Details
+                            </h3>
+
+                            <p class="mt-1 text-sm text-[#858ba5]">
+                                Helps your counselor know you better.
+                            </p>
+                        </div>
+
+                        <div class="grid gap-5 md:grid-cols-2">
+
+                            <div class="flex flex-col gap-2">
+                                <label for="courseInput" class="text-sm font-bold text-[#30366f]">Course</label>
+
+                                <input id="courseInput" type="text" name="course" value="{{ student.course|default:'' }}" placeholder="e.g. BS Information Technology" readonly data-editable
+                                    class="h-12 w-full rounded-xl border border-[#dce3ef] bg-[#f7f9fd] px-4 text-sm text-[#26205F] transition-all placeholder:text-[#969bb0] focus:outline-none focus:ring-2 focus:ring-[#9db3dc]/50 read-only:cursor-default read-only:caret-transparent [&:not([readonly])]:border-[#2e3a8f] [&:not([readonly])]:bg-white">
+                            </div>
+
+                            <div class="flex flex-col gap-2">
+                                <label for="yearInput" class="text-sm font-bold text-[#30366f]">Year level</label>
+
+                                <input id="yearInput" type="text" name="year_level" value="{{ student.year_level|default:'' }}" placeholder="e.g. 3rd Year" readonly data-editable
+                                    class="h-12 w-full rounded-xl border border-[#dce3ef] bg-[#f7f9fd] px-4 text-sm text-[#26205F] transition-all placeholder:text-[#969bb0] focus:outline-none focus:ring-2 focus:ring-[#9db3dc]/50 read-only:cursor-default read-only:caret-transparent [&:not([readonly])]:border-[#2e3a8f] [&:not([readonly])]:bg-white">
+                            </div>
+
+                            <div class="flex flex-col gap-2 md:col-span-2">
+                                <label for="studentContactInput" class="text-sm font-bold text-[#30366f]">Contact number</label>
+
+                                <input id="studentContactInput" type="tel" name="contact_number" value="{{ student.contact_number|default:'' }}" placeholder="e.g. 0917 123 4567" readonly data-editable
+                                    class="h-12 w-full rounded-xl border border-[#dce3ef] bg-[#f7f9fd] px-4 text-sm text-[#26205F] transition-all placeholder:text-[#969bb0] focus:outline-none focus:ring-2 focus:ring-[#9db3dc]/50 read-only:cursor-default read-only:caret-transparent [&:not([readonly])]:border-[#2e3a8f] [&:not([readonly])]:bg-white">
+                            </div>
+
+                            <div class="flex flex-col gap-2 md:col-span-2">
+                                <label for="facebookInput" class="text-sm font-bold text-[#30366f]">Facebook profile link</label>
+
+                                <input id="facebookInput" type="url" name="facebook_url" value="{{ student.facebook_url|default:'' }}" placeholder="https://facebook.com/your.name" readonly data-editable
+                                    class="h-12 w-full rounded-xl border border-[#dce3ef] bg-[#f7f9fd] px-4 text-sm text-[#26205F] transition-all placeholder:text-[#969bb0] focus:outline-none focus:ring-2 focus:ring-[#9db3dc]/50 read-only:cursor-default read-only:caret-transparent [&:not([readonly])]:border-[#2e3a8f] [&:not([readonly])]:bg-white">
+
+                                <p class="text-xs text-[#969bb0]">
+                                    Optional. Your counselor can use it to reach you.
+                                </p>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    {% endif %}
+
+                    <!-- Form Actions -->
+                    <div class="mt-9 flex flex-col gap-3 border-t border-[#e8edf5] pt-6 sm:flex-row sm:items-center">
+
+                        <button type="submit" id="editBtn"
+                            class="sx-btn mt-3 inline-flex items-center justify-center gap-2 px-10 py-5 text-sm sm:mt-0">
+
+                            <span class="whitespace-nowrap">Edit Profile</span>
+
+                        </button>
+
+                        <button type="button" id="cancelBtn"
+                            class="hidden w-full items-center justify-center rounded-xl border border-[#d5ddeb] bg-white px-8 py-3 text-sm font-bold text-[#626b89] transition-all duration-200 hover:bg-[#f3f6fc] sm:w-auto">
+                            Cancel
+                        </button>
+
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
 
+<!-- Toast Notifications -->
 {% if messages %}
-<div class="fixed left-16 right-4 top-4 z-50 flex flex-col items-end gap-3 sm:left-auto sm:right-6 sm:top-6">
-  {% for message in messages %}
-  <div role="alert"
-    class="toast flex w-full max-w-[380px] -translate-y-3 items-center gap-3 rounded-lg border-l-4 bg-white px-4 py-3 opacity-0 shadow-xl transition duration-300 sm:px-5 sm:py-4 {% if message.tags == 'success' %}border-green-500{% else %}border-red-500{% endif %}">
+<div class="fixed left-4 right-4 top-4 z-50 flex flex-col items-end gap-3 sm:left-auto sm:right-6 sm:top-6">
 
-    {% if message.tags == 'success' %}
-    <svg class="h-7 w-7 shrink-0 text-green-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-    </svg>
-    {% else %}
-    <svg class="h-7 w-7 shrink-0 text-red-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-      <path stroke-linecap="round" stroke-linejoin="round" d="m9.75 9.75 4.5 4.5m0-4.5-4.5 4.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-    </svg>
-    {% endif %}
+    {% for message in messages %}
 
-    <p class="flex-1 text-base font-semibold text-[#26205F]">{{ message }}</p>
+    <div role="alert"
+        class="toast flex w-full max-w-[380px] -translate-y-3 items-center gap-3 rounded-2xl border border-[#e1e7f1] border-l-4 bg-white px-4 py-3 opacity-0 shadow-xl transition duration-300 sm:px-5 sm:py-4 {% if message.tags == 'success' %}border-l-[#43b889]{% else %}border-l-[#e87991]{% endif %}">
 
-    <button type="button" class="toast-close text-2xl leading-none text-gray-400 hover:text-gray-600">&times;</button>
-  </div>
-  {% endfor %}
+        {% if message.tags == 'success' %}
+
+        <svg class="size-7 shrink-0 text-[#43b889]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
+        </svg>
+
+        {% else %}
+
+        <svg class="size-7 shrink-0 text-[#e87991]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m9.75 9.75 4.5 4.5m0-4.5-4.5 4.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
+        </svg>
+
+        {% endif %}
+
+        <p class="flex-1 text-sm font-semibold text-[#30366f]">
+            {{ message }}
+        </p>
+
+        <button type="button" class="toast-close text-2xl leading-none text-[#969bb0] transition hover:text-[#1f1f5c]">
+            &times;
+        </button>
+
+    </div>
+
+    {% endfor %}
 </div>
 {% endif %}
 

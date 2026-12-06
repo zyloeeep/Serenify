@@ -1,32 +1,108 @@
+
 {% load static %}
-<nav class="flex flex-col gap-1.5 px-3.5 py-6">
+
+<nav class="flex flex-col gap-2 px-3.5">
+
     <a href="{% url 'admin_home' %}"
-        class="flex items-center gap-4 rounded-lg px-4 py-3.5 text-xl transition hover:bg-navy/10 {% if current == 'admin_home' %}bg-active{% endif %}">
-        <img src="{% static 'icons/sidebar/home.svg' %}" alt="" class="h-7 w-7 shrink-0"><span>Home</span>
+        class="group relative flex items-center gap-4 rounded-xl px-4 py-3.5 text-base font-semibold transition-all duration-200
+        {% if current == 'admin_home' %}
+            bg-[#e7e3ff] text-[#2e3a8f] shadow-sm
+        {% else %}
+            text-[#68678e] hover:bg-[#eeeaff] hover:text-[#2e3a8f]
+        {% endif %}">
+
+        {% if current == 'admin_home' %}
+        <span class="absolute bottom-2 left-0 top-2 w-1 rounded-r-full bg-[#8a6ae0]"></span>
+        {% endif %}
+
+        <img src="{% static 'icons/sidebar/home.svg' %}" alt=""
+            class="size-6 shrink-0 transition-transform duration-200 group-hover:scale-110">
+        <span>Home</span>
     </a>
 
     <a href="{% url 'admin_users' %}"
-        class="flex items-center gap-4 rounded-lg px-4 py-3 text-lg transition hover:bg-navy/10 {% if current == 'admin_users' or current == 'admin_student_profile' %}bg-active{% endif %}">
-        <img src="{% static 'icons/sidebar/users.svg' %}" alt="" class="h-6 w-6 shrink-0"><span>Users</span>
+        class="group relative flex items-center gap-4 rounded-xl px-4 py-3.5 text-base font-semibold transition-all duration-200
+        {% if current == 'admin_users' or current == 'admin_student_profile' %}
+            bg-[#e7e3ff] text-[#2e3a8f] shadow-sm
+        {% else %}
+            text-[#68678e] hover:bg-[#eeeaff] hover:text-[#2e3a8f]
+        {% endif %}">
+
+        {% if current == 'admin_users' or current == 'admin_student_profile' %}
+        <span class="absolute bottom-2 left-0 top-2 w-1 rounded-r-full bg-[#8a6ae0]"></span>
+        {% endif %}
+
+        <img src="{% static 'icons/sidebar/users.svg' %}" alt=""
+            class="size-6 shrink-0 transition-transform duration-200 group-hover:scale-110">
+        <span>Users</span>
     </a>
 
     <a href="{% url 'admin_checkins' %}"
-        class="flex items-center gap-4 rounded-lg px-4 py-3 text-lg transition hover:bg-navy/10 {% if current == 'admin_checkins' or current == 'admin_checkin_detail' %}bg-active{% endif %}">
-        <img src="{% static 'icons/sidebar/check_in.svg' %}" alt="" class="h-6 w-6 shrink-0"><span>Check-ins</span>
+        class="group relative flex items-center gap-4 rounded-xl px-4 py-3.5 text-base font-semibold transition-all duration-200
+        {% if current == 'admin_checkins' or current == 'admin_checkin_detail' %}
+            bg-[#e7e3ff] text-[#2e3a8f] shadow-sm
+        {% else %}
+            text-[#68678e] hover:bg-[#eeeaff] hover:text-[#2e3a8f]
+        {% endif %}">
+
+        {% if current == 'admin_checkins' or current == 'admin_checkin_detail' %}
+        <span class="absolute bottom-2 left-0 top-2 w-1 rounded-r-full bg-[#8a6ae0]"></span>
+        {% endif %}
+
+        <img src="{% static 'icons/sidebar/check_in.svg' %}" alt=""
+            class="size-6 shrink-0 transition-transform duration-200 group-hover:scale-110">
+        <span>Check-ins</span>
     </a>
 
     <a href="{% url 'followup_list' %}"
-        class="flex items-center gap-4 rounded-lg px-4 py-3 text-lg transition hover:bg-navy/10 {% if '/follow-ups' in request.path %}bg-active{% endif %}">
-        <img src="{% static 'icons/sidebar/followup.svg' %}" alt="" class="h-6 w-6 shrink-0"><span>Follow-ups</span>
+        class="group relative flex items-center gap-4 rounded-xl px-4 py-3.5 text-base font-semibold transition-all duration-200
+        {% if '/follow-ups' in request.path %}
+            bg-[#e7e3ff] text-[#2e3a8f] shadow-sm
+        {% else %}
+            text-[#68678e] hover:bg-[#eeeaff] hover:text-[#2e3a8f]
+        {% endif %}">
+
+        {% if '/follow-ups' in request.path %}
+        <span class="absolute bottom-2 left-0 top-2 w-1 rounded-r-full bg-[#8a6ae0]"></span>
+        {% endif %}
+
+        <img src="{% static 'icons/sidebar/followup.svg' %}" alt=""
+            class="size-6 shrink-0 transition-transform duration-200 group-hover:scale-110">
+        <span>Follow-ups</span>
     </a>
 
     <a href="{% url 'admin_appointments' %}"
-        class="flex items-center gap-4 rounded-lg px-4 py-3 text-lg transition hover:bg-navy/10 {% if current == 'admin_appointments' %}bg-active{% endif %}">
-        <img src="{% static 'icons/sidebar/appointment.svg' %}" alt="" class="h-6 w-6 shrink-0"><span>Appointments</span>
+        class="group relative flex items-center gap-4 rounded-xl px-4 py-3.5 text-base font-semibold transition-all duration-200
+        {% if current == 'admin_appointments' %}
+            bg-[#e7e3ff] text-[#2e3a8f] shadow-sm
+        {% else %}
+            text-[#68678e] hover:bg-[#eeeaff] hover:text-[#2e3a8f]
+        {% endif %}">
+
+        {% if current == 'admin_appointments' %}
+        <span class="absolute bottom-2 left-0 top-2 w-1 rounded-r-full bg-[#8a6ae0]"></span>
+        {% endif %}
+
+        <img src="{% static 'icons/sidebar/appointment.svg' %}" alt=""
+            class="size-6 shrink-0 transition-transform duration-200 group-hover:scale-110">
+        <span>Appointments</span>
     </a>
 
     <a href="{% url 'profile' %}"
-        class="flex items-center gap-4 rounded-lg px-4 py-3 text-lg transition hover:bg-navy/10 {% if '/profile' in request.path %}bg-active{% endif %}">
-        <img src="{% static 'icons/sidebar/profile.svg' %}" alt="" class="h-6 w-6 shrink-0"><span>Profile</span>
+        class="group relative flex items-center gap-4 rounded-xl px-4 py-3.5 text-base font-semibold transition-all duration-200
+        {% if '/profile' in request.path %}
+            bg-[#e7e3ff] text-[#2e3a8f] shadow-sm
+        {% else %}
+            text-[#68678e] hover:bg-[#eeeaff] hover:text-[#2e3a8f]
+        {% endif %}">
+
+        {% if '/profile' in request.path %}
+        <span class="absolute bottom-2 left-0 top-2 w-1 rounded-r-full bg-[#8a6ae0]"></span>
+        {% endif %}
+
+        <img src="{% static 'icons/sidebar/profile.svg' %}" alt=""
+            class="size-6 shrink-0 transition-transform duration-200 group-hover:scale-110">
+        <span>Profile</span>
     </a>
+
 </nav>

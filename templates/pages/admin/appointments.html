@@ -1,142 +1,286 @@
+
 {% extends "base.html" %}
 {% load static %}
 
+{% block title %}Appointments · Serenify{% endblock %}
+
 {% block content %}
-<div class="px-12 py-10 max-w-5xl">
+<div class="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 lg:px-10 lg:py-8">
 
-  <h1 class="text-3xl font-bold text-[#1f1f5c]">Appointments</h1>
-  <p class="text-lg text-[#1f1f5c] mt-1">Review, confirm, and manage student appointments.</p>
+  <!-- Page Header -->
+  <div class="sx-hero">
+    <div class="sx-hero-text">
+      <span class="inline-flex items-center rounded-full bg-white/70 px-3 py-1 text-xs font-semibold text-[#526fa8]">
+        Appointment Management
+      </span>
 
-  {# ---------- Alerts ---------- #}
+      <h1 class="mt-3 text-2xl font-bold text-[#1f1f5c] sm:text-3xl">
+        Appointments
+      </h1>
+
+      <p class="mt-2 text-sm leading-relaxed text-[#526fa8] sm:text-base">
+        Review, confirm, and manage student appointments.
+      </p>
+    </div>
+  </div>
+
+  <!-- Alerts -->
   {% for message in messages %}
     <div role="alert"
-         class="mt-6 flex items-start gap-4 rounded-2xl border border-l-8 bg-white p-4 shadow-lg {% if message.tags == 'error' %}border-red-200 border-l-red-500{% else %}border-green-200 border-l-green-500{% endif %}">
-      <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full {% if message.tags == 'error' %}bg-red-100 text-red-600{% else %}bg-green-100 text-green-600{% endif %}">
-        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-          {% if message.tags == 'error' %}<path d="M6 6l12 12M18 6L6 18"/>{% else %}<path d="M5 13l4 4L19 7"/>{% endif %}
+         class="mt-5 flex items-start gap-3 rounded-2xl border bg-white p-4 shadow-sm {% if message.tags == 'error' %}border-red-200{% else %}border-green-200{% endif %}">
+
+      <div class="flex size-10 shrink-0 items-center justify-center rounded-xl {% if message.tags == 'error' %}bg-red-50 text-red-600{% else %}bg-green-50 text-green-600{% endif %}">
+        <svg class="size-5" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2.5"
+             stroke-linecap="round" stroke-linejoin="round">
+          {% if message.tags == 'error' %}
+            <path d="M6 6l12 12M18 6L6 18"/>
+          {% else %}
+            <path d="M5 13l4 4L19 7"/>
+          {% endif %}
         </svg>
       </div>
+
       <div class="min-w-0 flex-1">
-        <p class="font-bold text-[#1f1f5c]">{% if message.tags == 'error' %}Something went wrong{% else %}Success!{% endif %}</p>
-        <p class="text-sm text-gray-600">{{ message }}</p>
+        <p class="font-bold {% if message.tags == 'error' %}text-red-700{% else %}text-green-700{% endif %}">
+          {% if message.tags == 'error' %}Something went wrong{% else %}Success!{% endif %}
+        </p>
+        <p class="mt-0.5 text-sm text-[#858ba5]">{{ message }}</p>
       </div>
     </div>
   {% endfor %}
 
+  <!-- Student Filter Notice -->
   {% if student_filter %}
-  <p class="mt-6 rounded-xl bg-[#1f1f5c]/10 px-4 py-3 text-sm text-[#1f1f5c]">
-    Showing appointments for <strong>{{ student_filter.get_full_name|default:student_filter.username }}</strong>.
-    <a href="{% url 'admin_appointments' %}?tab={{ tab }}" class="font-semibold underline">Clear filter</a>
-  </p>
+    <div class="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#dce4f0] bg-[#eaf0fa] px-4 py-3">
+      <p class="text-sm text-[#526fa8]">
+        Showing appointments for
+        <strong class="text-[#1f1f5c]">{{ student_filter.get_full_name|default:student_filter.username }}</strong>.
+      </p>
+
+      <a href="{% url 'admin_appointments' %}?tab={{ tab }}"
+         class="text-sm font-semibold text-[#1f1f5c] underline underline-offset-2 hover:text-[#526fa8]">
+        Clear filter
+      </a>
+    </div>
   {% endif %}
 
-    {# ---------- Tabs ---------- #}
-  <div class="mt-8 flex flex-wrap gap-3">
-    <a href="?tab=all{{ student_param }}"
-       class="rounded-lg border-2 px-6 py-2 font-semibold transition {% if tab == 'all' %}border-[#1f1f5c] bg-white text-[#1f1f5c]{% else %}border-transparent bg-[#1f1f5c]/10 text-[#1f1f5c] hover:bg-[#1f1f5c]/20{% endif %}">
-      All <span class="ml-1 text-sm opacity-70">({{ counts.all }})</span>
-    </a>
-    <a href="?tab=upcoming{{ student_param }}"
-       class="rounded-lg border-2 px-6 py-2 font-semibold transition {% if tab == 'upcoming' %}border-[#1f1f5c] bg-white text-[#1f1f5c]{% else %}border-transparent bg-[#1f1f5c]/10 text-[#1f1f5c] hover:bg-[#1f1f5c]/20{% endif %}">
-      Upcoming <span class="ml-1 text-sm opacity-70">({{ counts.upcoming }})</span>
-    </a>
-    <a href="?tab=completed{{ student_param }}"
-       class="rounded-lg border-2 px-6 py-2 font-semibold transition {% if tab == 'completed' %}border-[#1f1f5c] bg-white text-[#1f1f5c]{% else %}border-transparent bg-[#1f1f5c]/10 text-[#1f1f5c] hover:bg-[#1f1f5c]/20{% endif %}">
-      Completed <span class="ml-1 text-sm opacity-70">({{ counts.completed }})</span>
-    </a>
-    <a href="?tab=cancelled{{ student_param }}"
-       class="rounded-lg border-2 px-6 py-2 font-semibold transition {% if tab == 'cancelled' %}border-[#1f1f5c] bg-white text-[#1f1f5c]{% else %}border-transparent bg-[#1f1f5c]/10 text-[#1f1f5c] hover:bg-[#1f1f5c]/20{% endif %}">
-      Cancelled <span class="ml-1 text-sm opacity-70">({{ counts.cancelled }})</span>
-    </a>
-  </div>
+  <!-- Appointment Tabs -->
+  <section class="mt-7">
+    <div class="mb-3">
+      <h2 class="text-lg font-bold text-[#1f1f5c]">Appointment Overview</h2>
+      <p class="text-sm text-[#858ba5]">Filter appointments by their current status.</p>
+    </div>
 
-  {# ---------- Table ---------- #}
-  <section class="mt-4 rounded-2xl bg-white p-6 shadow-md">
-    <div class="table-scroll overflow-x-auto" tabindex="0" role="region" aria-label="Table (scrolls sideways on small screens)">
+    <div class="flex flex-wrap gap-2">
+      <a href="?tab=all{{ student_param }}"
+         class="inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition
+         {% if tab == 'all' %}border-[#1f1f5c] bg-[#1f1f5c] text-white shadow-sm{% else %}border-[#dce4f0] bg-white text-[#526fa8] hover:border-[#526fa8] hover:bg-[#eaf0fa]{% endif %}">
+        All
+        <span class="rounded-full px-2 py-0.5 text-xs {% if tab == 'all' %}bg-white/20 text-white{% else %}bg-[#eaf0fa] text-[#526fa8]{% endif %}">
+          {{ counts.all }}
+        </span>
+      </a>
+
+      <a href="?tab=upcoming{{ student_param }}"
+         class="inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition
+         {% if tab == 'upcoming' %}border-[#1f1f5c] bg-[#1f1f5c] text-white shadow-sm{% else %}border-[#dce4f0] bg-white text-[#526fa8] hover:border-[#526fa8] hover:bg-[#eaf0fa]{% endif %}">
+        Upcoming
+        <span class="rounded-full px-2 py-0.5 text-xs {% if tab == 'upcoming' %}bg-white/20 text-white{% else %}bg-[#eaf0fa] text-[#526fa8]{% endif %}">
+          {{ counts.upcoming }}
+        </span>
+      </a>
+
+      <a href="?tab=completed{{ student_param }}"
+         class="inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition
+         {% if tab == 'completed' %}border-[#1f1f5c] bg-[#1f1f5c] text-white shadow-sm{% else %}border-[#dce4f0] bg-white text-[#526fa8] hover:border-[#526fa8] hover:bg-[#eaf0fa]{% endif %}">
+        Completed
+        <span class="rounded-full px-2 py-0.5 text-xs {% if tab == 'completed' %}bg-white/20 text-white{% else %}bg-[#eaf0fa] text-[#526fa8]{% endif %}">
+          {{ counts.completed }}
+        </span>
+      </a>
+
+      <a href="?tab=cancelled{{ student_param }}"
+         class="inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition
+         {% if tab == 'cancelled' %}border-[#1f1f5c] bg-[#1f1f5c] text-white shadow-sm{% else %}border-[#dce4f0] bg-white text-[#526fa8] hover:border-[#526fa8] hover:bg-[#eaf0fa]{% endif %}">
+        Cancelled
+        <span class="rounded-full px-2 py-0.5 text-xs {% if tab == 'cancelled' %}bg-white/20 text-white{% else %}bg-[#eaf0fa] text-[#526fa8]{% endif %}">
+          {{ counts.cancelled }}
+        </span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Appointments Table -->
+  <section class="mt-5 overflow-hidden rounded-3xl border border-[#dce4f0] bg-white shadow-sm">
+
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#e8edf5] px-5 py-5 sm:px-6">
+      <div>
+        <h2 class="text-lg font-bold text-[#1f1f5c]">Appointment Records</h2>
+        <p class="mt-1 text-sm text-[#858ba5]">
+          Manage student appointment requests and schedules.
+        </p>
+      </div>
+
+      <span class="rounded-full bg-[#eaf0fa] px-3 py-1.5 text-xs font-semibold text-[#526fa8]">
+        {{ tab|title }} Appointments
+      </span>
+    </div>
+
+    <div class="table-scroll overflow-x-auto" tabindex="0" role="region"
+         aria-label="Table (scrolls sideways on small screens)">
+
       <table class="responsive-table w-full text-left text-[#1f1f5c]">
-        <thead>
-          <tr class="border-b border-gray-200 text-sm">
-            <th class="py-3 pr-4 font-bold">Student</th>
-            <th class="py-3 pr-4 font-bold">Counselor</th>
-            <th class="py-3 pr-4 font-bold">Date</th>
-            <th class="py-3 pr-4 font-bold">Time</th>
-            <th class="py-3 pr-4 font-bold">Status</th>
-            <th class="py-3 text-right font-bold">Actions</th>
+        <thead class="bg-[#f5f7fc]">
+          <tr class="border-b border-[#e8edf5] text-xs uppercase tracking-wide text-[#858ba5]">
+            <th class="px-5 py-4 font-bold sm:px-6">Student</th>
+            <th class="px-5 py-4 font-bold">Counselor</th>
+            <th class="px-5 py-4 font-bold">Date</th>
+            <th class="px-5 py-4 font-bold">Time</th>
+            <th class="px-5 py-4 font-bold">Status</th>
+            <th class="px-5 py-4 text-right font-bold sm:px-6">Actions</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-gray-100 text-sm">
+
+        <tbody class="divide-y divide-[#edf0f6] text-sm">
           {% for a in appointments %}
-          <tr>
-            <td data-label="Student" class="py-3 pr-4">
-              <div class="flex items-center gap-3">
-                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1f1f5c] text-xs font-bold text-white">
-                  {{ a.student.get_full_name|default:a.student.username|slice:":1"|upper }}
-                </span>
-                <div class="min-w-0">
-                  <p class="truncate font-medium">{{ a.student.get_full_name|default:a.student.username }}</p>
-                  {% if a.notes %}<p class="max-w-[12rem] truncate text-xs text-gray-500" title="{{ a.notes }}">{{ a.notes }}</p>{% endif %}
+            <tr class="transition hover:bg-[#f8faff]">
+
+              <!-- Student -->
+              <td data-label="Student" class="px-5 py-4 sm:px-6">
+                <div class="flex items-center gap-3">
+                  <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#eaf0fa] text-sm font-bold text-[#2e3a8f]">
+                    {{ a.student.get_full_name|default:a.student.username|slice:":1"|upper }}
+                  </span>
+
+                  <div class="min-w-0">
+                    <p class="font-semibold text-[#1f1f5c]">
+                      {{ a.student.get_full_name|default:a.student.username }}
+                    </p>
+
+                    {% if a.notes %}
+                      <p class="mt-0.5 max-w-[12rem] truncate text-xs text-[#858ba5]"
+                         title="{{ a.notes }}">
+                        {{ a.notes }}
+                      </p>
+                    {% endif %}
+                  </div>
                 </div>
-              </div>
-            </td>
-            <td data-label="Counselor" class="py-3 pr-4">{{ a.counselor.get_full_name|default:a.counselor.username }}</td>
-            <td data-label="Date" class="py-3 pr-4 text-gray-600">{{ a.date|date:"m/d/Y" }}</td>
-            <td data-label="Time" class="py-3 pr-4 text-gray-600">{{ a.time|time:"g:i A" }}</td>
-            <td data-label="Status" class="py-3 pr-4">
-              <span class="rounded-full px-3 py-1 text-xs font-semibold {% if a.status == 'confirmed' %}bg-green-100 text-green-800{% elif a.status == 'cancelled' %}bg-red-100 text-red-700{% elif a.status == 'completed' %}bg-blue-100 text-blue-800{% else %}bg-yellow-100 text-yellow-800{% endif %}">
-                {{ a.get_status_display }}
-              </span>
-            </td>
+              </td>
 
-            {# ---------- Actions ---------- #}
-            <td data-label="Actions" class="py-3 text-right">
-              {% if a.status != 'cancelled' %}
-              <form method="post" action="{% url 'admin_appointment_status' a.pk %}" class="inline-flex flex-wrap justify-end gap-2">
-                {% csrf_token %}
-                <input type="hidden" name="tab" value="{{ tab }}">
-                {% if student_filter %}<input type="hidden" name="student" value="{{ student_filter.pk }}">{% endif %}
+              <!-- Counselor -->
+              <td data-label="Counselor" class="px-5 py-4">
+                <span class="font-medium text-[#526fa8]">
+                  {{ a.counselor.get_full_name|default:a.counselor.username }}
+                </span>
+              </td>
 
-                {% if a.status == 'pending' %}
-                  <button type="submit" name="action" value="confirm"
-                          class="rounded-lg bg-[#1f1f5c] px-3 py-1.5 text-xs font-semibold text-white transition hover:opacity-90">
-                    Confirm
-                  </button>
+              <!-- Date -->
+              <td data-label="Date" class="px-5 py-4">
+                <span class="whitespace-nowrap text-[#526fa8]">
+                  {{ a.date|date:"m/d/Y" }}
+                </span>
+              </td>
 
-                {% elif a.status == 'confirmed' %}
-                  <button type="submit" name="action" value="complete"
-                          class="rounded-lg bg-green-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-green-700">
-                    Mark completed
-                  </button>
-                  <button type="submit" name="action" value="undo_confirm" data-confirm="Undo the confirmation and set it back to Pending?"
-                          class="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-semibold text-gray-600 transition hover:bg-gray-50">
-                    Undo confirm
-                  </button>
+              <!-- Time -->
+              <td data-label="Time" class="px-5 py-4">
+                <span class="whitespace-nowrap text-[#526fa8]">
+                  {{ a.time|time:"g:i A" }}
+                </span>
+              </td>
 
-                {% elif a.status == 'completed' %}
-                  <button type="submit" name="action" value="undo_complete" data-confirm="Undo completion and set it back to Confirmed?"
-                          class="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-semibold text-gray-600 transition hover:bg-gray-50">
-                    Undo completed
-                  </button>
+              <!-- Status -->
+              <td data-label="Status" class="px-5 py-4">
+                <span class="inline-flex whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold
+                  {% if a.status == 'confirmed' %}
+                    bg-green-50 text-green-700
+                  {% elif a.status == 'cancelled' %}
+                    bg-red-50 text-red-700
+                  {% elif a.status == 'completed' %}
+                    bg-blue-50 text-blue-700
+                  {% else %}
+                    bg-amber-50 text-amber-700
+                  {% endif %}">
+                  {{ a.get_status_display }}
+                </span>
+              </td>
+
+              <!-- Actions -->
+              <td data-label="Actions" class="px-5 py-4 text-right sm:px-6">
+                {% if a.status != 'cancelled' %}
+                  <form method="post"
+                        action="{% url 'admin_appointment_status' a.pk %}"
+                        class="inline-flex flex-wrap justify-end gap-2">
+                    {% csrf_token %}
+                    <input type="hidden" name="tab" value="{{ tab }}">
+                    {% if student_filter %}
+                      <input type="hidden" name="student" value="{{ student_filter.pk }}">
+                    {% endif %}
+
+                    {% if a.status == 'pending' %}
+                      <button type="submit" name="action" value="confirm"
+                              class="rounded-lg bg-[#1f1f5c] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#2e3a8f]">
+                        Confirm
+                      </button>
+
+                    {% elif a.status == 'confirmed' %}
+                      <button type="submit" name="action" value="complete"
+                              class="rounded-lg bg-green-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-green-700">
+                        Mark completed
+                      </button>
+
+                      <button type="submit" name="action" value="undo_confirm"
+                              data-confirm="Undo the confirmation and set it back to Pending?"
+                              class="rounded-lg border border-[#dce4f0] bg-white px-3 py-2 text-xs font-semibold text-[#526fa8] transition hover:bg-[#f5f7fc]">
+                        Undo confirm
+                      </button>
+
+                    {% elif a.status == 'completed' %}
+                      <button type="submit" name="action" value="undo_complete"
+                              data-confirm="Undo completion and set it back to Confirmed?"
+                              class="rounded-lg border border-[#dce4f0] bg-white px-3 py-2 text-xs font-semibold text-[#526fa8] transition hover:bg-[#f5f7fc]">
+                        Undo completed
+                      </button>
+                    {% endif %}
+
+                    {% if a.status == 'pending' or a.status == 'confirmed' %}
+                      <button type="submit" name="action" value="cancel"
+                              data-confirm="Cancel this appointment?"
+                              class="rounded-lg border border-red-200 bg-white px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50">
+                        Cancel
+                      </button>
+                    {% endif %}
+                  </form>
+                {% else %}
+                  <span class="text-[#858ba5]">-</span>
                 {% endif %}
+              </td>
+            </tr>
 
-                {% if a.status == 'pending' or a.status == 'confirmed' %}
-                  <button type="submit" name="action" value="cancel" data-confirm="Cancel this appointment?"
-                          class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50">
-                    Cancel
-                  </button>
-                {% endif %}
-              </form>
-              {% else %}
-                <span class="text-gray-400">-</span>
-              {% endif %}
-            </td>
-          </tr>
           {% empty %}
-          <tr><td colspan="6" class="py-10 text-center text-gray-500">No {{ tab }} appointments.</td></tr>
+            <tr>
+              <td colspan="6" class="px-5 py-14 text-center">
+                <div class="mx-auto mt-5 flex size-14 items-center justify-center rounded-2xl bg-[#eaf0fa] text-[#526fa8]">
+                  <svg class="size-7" viewBox="0 0 24 24" fill="none"
+                       stroke="currentColor" stroke-width="1.7"
+                       stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="5" width="18" height="16" rx="2"/>
+                    <path d="M16 3v4M8 3v4M3 10h18"/>
+                  </svg>
+                </div>
+
+                <p class="mt-4 font-semibold text-[#1f1f5c]">No appointments found</p>
+                <p class="mt-1 mb-4 text-sm text-[#858ba5]">
+                  There are no {{ tab }} appointments to display right now.
+                </p>
+              </td>
+            </tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
   </section>
+
 </div>
 
 <script src="{% static 'js/admin/admin_appointments.js' %}"></script>
