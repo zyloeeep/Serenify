@@ -74,3 +74,17 @@ def decorate_quotes(texts):
         {"text": text, "tone": tones[i % len(tones)][0], "mascot": tones[i % len(tones)][1]}
         for i, text in enumerate(texts)
     ]
+
+
+def quotes_for_page():
+    """Every short quote, in a fresh random order (Resources > Quotes tab)."""
+    texts = _unique(catalog.GENERAL_QUOTES)
+    random.shuffle(texts)
+    return texts
+
+
+def inspirational_for_page():
+    """Every inspirational message, in a fresh random order (Resources tab)."""
+    texts = _unique(catalog.INSPIRATIONAL_MESSAGES)
+    random.shuffle(texts)
+    return texts

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Check-in Details | Serenify{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl px-4 py-6 sm:px-8 lg:px-12 lg:py-10">
+
+  <a href="{% url 'monitoring' %}" class="text-sm font-semibold text-[#1f1f5c] underline">&larr; Back to Mental Health Monitoring</a>
+
+  <h1 class="mt-4 text-2xl font-bold text-[#1f1f5c] sm:text-3xl">Check-in on {{ checkin.completed_at|date:"F j, Y" }}</h1>
+  <p class="mt-1 text-base text-[#1f1f5c]">Completed at {{ checkin.completed_at|date:"g:i A" }}</p>
+
+  <div class="mt-6">
+    {% include "components/results/result_card.html" %}
+  </div>
+
+  <h2 class="mt-10 text-lg font-bold text-[#1f1f5c]">Your answers</h2>
+  <p class="mt-1 text-sm text-gray-500">
+    A record of your own answers and the points each one added. It is not a diagnosis.
+  </p>
+
+  <div class="mt-4 space-y-4">
+    {% for item in items %}
+    <section class="sx-panel p-5 sm:p-6">
+      <div class="flex items-start gap-3">
+        <div class="min-w-0">
+          <p class="text-sm font-semibold text-gray-500">Question {{ item.position }}</p>
+          <h3 class="mt-1 text-base font-bold text-[#1f1f5c]">{{ item.question_text }}</h3>
+        </div>
+        {% if item.score %}<span class="sx-points" title="Points for this answer">{{ item.score }} / 5</span>{% endif %}
+      </div>
+      <p class="mt-3 text-[#1f1f5c]">{{ item.answer|default:"No answer" }}</p>
+
+      {% if item.follow_up_text and item.follow_up_answer %}
+      <div class="mt-4 border-t border-gray-100 pt-4">
+        <p class="text-sm font-semibold text-gray-500">Follow-up</p>
+        <p class="mt-1 text-sm font-bold text-[#1f1f5c]">{{ item.follow_up_text }}</p>
+        <p class="mt-2 text-[#1f1f5c]">{{ item.follow_up_answer }}</p>
+      </div>
+      {% endif %}
+    </section>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

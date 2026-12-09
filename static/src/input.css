@@ -21,12 +21,6 @@
   font-weight: 400;
   font-display: swap;
 }
-@font-face {
-  font-family: "Lora";
-  src: url("../fonts/lora-700.woff2") format("woff2");
-  font-weight: 700;
-  font-display: swap;
-}
 .login-bg {
   background-image: url("../images/background.png");
 }
@@ -230,9 +224,148 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sx-quote-art, .sx-mood[data-selected="true"] .sx-mood-icon img { animation: none; }
+  .sx-quote-art, .sx-result-art, .sx-mood[data-selected="true"] .sx-mood-icon img { animation: none; }
   .sx-mood, .sx-mood-icon img, .sx-btn, .sx-btn-soft, .sx-action { transition: none; }
 }
 
+/* ----- Check-in results + Mental Health Monitoring ----- */
+.sx-result-normal            { --rc: #3fbf9c; --rc-tint: #eafff7; --rc-ink: #1b7a62; }
+.sx-result-mild              { --rc: #5b87e0; --rc-tint: #eaf1ff; --rc-ink: #2f5bb8; }
+.sx-result-moderate          { --rc: #e6b200; --rc-tint: #fff9dc; --rc-ink: #8a6a00; }
+.sx-result-moderately_severe { --rc: #ee7424; --rc-tint: #fff1e6; --rc-ink: #a64a0a; }
+.sx-result-severe            { --rc: #e23b3b; --rc-tint: #ffecec; --rc-ink: #a82222; }
+
+.sx-result-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem;
+  border: 2px solid var(--rc, #d9dbea);
+  border-radius: 1.5rem;
+  padding: 1.5rem;
+  background: linear-gradient(135deg, #ffffff 0%, var(--rc-tint, #f6f6fb) 100%);
+  box-shadow: 0 14px 30px -20px var(--rc, rgba(46, 58, 143, 0.5));
+}
+.sx-result-art { flex: 0 0 auto; width: 6.5rem; height: auto; filter: drop-shadow(0 8px 8px rgba(37, 40, 94, 0.18)); animation: sx-float 4s ease-in-out infinite; }
+.sx-result-body { flex: 1 1 16rem; min-width: 0; }
+.sx-result-label { font-size: clamp(1.25rem, 3vw, 1.65rem); font-weight: 800; color: var(--rc-ink, #25285e); line-height: 1.2; }
+.sx-result-desc { margin-top: 0.6rem; font-style: italic; line-height: 1.55; color: #3d4070; }
+.sx-score-pill {
+  display: inline-block;
+  margin-top: 0.85rem;
+  border-radius: 9999px;
+  padding: 0.25rem 0.85rem;
+  background: #ffffff;
+  border: 1.5px solid var(--rc, #d9dbea);
+  color: var(--rc-ink, #25285e);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.sx-keypoints { margin-top: 0.9rem; display: grid; gap: 0.7rem; }
+.sx-keypoints li { display: flex; align-items: flex-start; gap: 0.7rem; color: #25285e; line-height: 1.5; }
+.sx-keypoints svg { flex: 0 0 auto; width: 1.25rem; height: 1.25rem; margin-top: 0.1rem; color: var(--rc, #2e3a8f); }
+
+/* Result chip used in tables and tiles */
+.sx-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border-radius: 9999px;
+  padding: 0.2rem 0.8rem 0.2rem 0.3rem;
+  background: var(--rc-tint, #f1f1f8);
+  border: 1.5px solid var(--rc, #d9dbea);
+  color: var(--rc-ink, #25285e);
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.sx-chip img { width: 1.6rem; height: 1.6rem; }
+
+/* Urgent "book an appointment" alert */
+.sx-alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border: 2px solid #e23b3b;
+  border-radius: 1.5rem;
+  padding: 1.25rem 1.5rem;
+  background: linear-gradient(135deg, #fff5f5 0%, #ffe1e1 100%);
+  box-shadow: 0 14px 28px -20px rgba(226, 59, 59, 0.7);
+}
+.sx-alert-body { flex: 1 1 18rem; min-width: 0; }
+.sx-alert-title { font-size: 1.15rem; font-weight: 800; color: #a82222; }
+.sx-alert-text { margin-top: 0.3rem; color: #5a2a3a; line-height: 1.5; }
+.sx-btn-alert {
+  display: inline-block;
+  border-radius: 0.95rem;
+  background: linear-gradient(135deg, #c92a2a 0%, #e23b3b 100%);
+  color: #ffffff;
+  font-weight: 700;
+  text-align: center;
+  box-shadow: 0 10px 20px -10px rgba(201, 42, 42, 0.8);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+.sx-btn-alert:hover { transform: translateY(-1px); filter: brightness(1.06); }
+
+/* Stat tiles + recent-results strip (Monitoring page) */
+.sx-stat { border: 1px solid #e6defb; border-radius: 1.25rem; padding: 1rem 1.25rem; background: linear-gradient(180deg, #ffffff 0%, #faf7ff 100%); }
+.sx-stat-label { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; color: #6b6d96; }
+.sx-stat-value { margin-top: 0.35rem; font-size: 1.5rem; font-weight: 800; color: #25285e; }
+.sx-strip { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.sx-strip a { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; border-radius: 1rem; padding: 0.4rem 0.5rem; text-decoration: none; transition: translate 0.2s ease, background-color 0.2s ease; }
+.sx-strip a:hover { translate: 0 -3px; background: #f1ecff; }
+.sx-strip img { width: 2.75rem; height: 2.75rem; }
+.sx-strip span { font-size: 0.7rem; font-weight: 600; color: #55557a; }
+
+/* Answer score pill (monitoring detail) */
+.sx-points { margin-left: auto; flex: 0 0 auto; border-radius: 9999px; padding: 0.1rem 0.7rem; background: #f1ecff; color: #25285e; font-size: 0.8rem; font-weight: 700; }
+
+/* Resources tabs + cards */
+.sx-tabs { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.sx-tab { border-radius: 9999px; padding: 0.5rem 1.25rem; background: #ecedf9; color: #25285e; font-weight: 700; font-size: 0.95rem; transition: background-color 0.15s ease, color 0.15s ease; }
+.sx-tab:hover { background: #e0e2f6; }
+.sx-tab[aria-selected="true"] { background: linear-gradient(135deg, #2e3a8f 0%, #5b4bd1 55%, #8a6ae0 100%); color: #ffffff; box-shadow: 0 8px 16px -10px rgba(46, 58, 143, 0.8); }
+.sx-tab:focus-visible { outline: 3px solid #8a6ae0; outline-offset: 2px; }
+.sx-msg-card { display: flex; flex-direction: column; gap: 0.5rem; border-radius: 1.5rem; padding: 1.25rem 1.5rem; border: 1px solid rgba(255, 255, 255, 0.85); box-shadow: 0 12px 26px -18px rgba(91, 63, 176, 0.55); }
+.sx-msg-kind { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #6b4fc0; }
+.sx-msg-text { font-family: var(--sx-font); font-size: 1.1rem; font-weight: 700; line-height: 1.45; color: var(--sx-ink); }
+.sx-msg-long .sx-msg-text { font-size: 1rem; font-weight: 600; line-height: 1.6; }
+.sx-helpline { border: 1px solid #e6defb; border-radius: 1.25rem; padding: 1rem 1.25rem; background: #ffffff; }
+
+/* ----- Polish ----- */
+/* Five-level scale inside the result card */
+.sx-scale { flex: 1 1 100%; margin-top: 0.25rem; }
+.sx-scale-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.4rem; }
+.sx-scale-seg { height: 0.6rem; border-radius: 9999px; background: var(--rc); opacity: 0.28; transition: opacity 0.3s ease, transform 0.3s ease; }
+.sx-scale-seg.is-on { opacity: 1; transform: scaleY(1.7); box-shadow: 0 4px 10px -3px var(--rc); }
+.sx-scale-labels { display: flex; justify-content: space-between; margin-top: 0.45rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #6b6d96; }
+
+/* Sidebar: same size for every item, active page gets an accent bar */
+.sx-nav { position: relative; }
+.sx-nav.bg-active::before { content: ""; position: absolute; left: -0.5rem; top: 22%; bottom: 22%; width: 4px; border-radius: 9999px; background: var(--sx-navy); }
+.sx-nav:focus-visible { outline: 3px solid #8a6ae0; outline-offset: 2px; }
+
+/* Tables: softer header, row hover */
+.responsive-table thead th { font-size: 0.8rem; letter-spacing: 0.04em; text-transform: uppercase; color: #6b6d96; }
+.responsive-table tbody tr { transition: background-color 0.15s ease; }
+.responsive-table tbody tr:hover { background: #f6f2ff; }
+
+/* Stat tiles lift on hover; panels and cards fade in */
+.sx-stat { transition: translate 0.2s ease, box-shadow 0.2s ease; }
+.sx-stat:hover { translate: 0 -3px; box-shadow: 0 14px 26px -18px rgba(46, 58, 143, 0.5); }
+.sx-msg-card { transition: translate 0.2s ease, box-shadow 0.2s ease; }
+.sx-msg-card:hover, .sx-helpline:hover { translate: 0 -3px; }
+.sx-helpline { transition: translate 0.2s ease, box-shadow 0.2s ease; }
+.sx-helpline:hover { box-shadow: 0 14px 26px -18px rgba(46, 58, 143, 0.5); }
+@keyframes sx-rise { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
+.sx-result-card, .sx-alert, .sx-panel, .sx-stat, .sx-quote-card, .sx-hero { animation: sx-rise 0.45s ease both; }
+@media (prefers-reduced-motion: reduce) {
+  .sx-result-card, .sx-alert, .sx-panel, .sx-stat, .sx-quote-card, .sx-hero { animation: none; }
+  .sx-stat, .sx-msg-card, .sx-helpline, .sx-scale-seg { transition: none; }
+}
+
 /* Keep Tailwind's "hidden" working on sx- components (JS toggles it). */
-.sx-quote-card.hidden, .sx-panel.hidden, .sx-hero.hidden { display: none; }
+.sx-quote-card.hidden, .sx-panel.hidden, .sx-hero.hidden, .sx-msg-card.hidden, .sx-helpline.hidden, .sx-alert.hidden { display: none; }

@@ -10,7 +10,7 @@ from notifications import triggers as notification_triggers
 from .compliance import CHECKIN_INTERVAL
 from .models import CheckIn, CheckInQuestion, Question
 
-from . import scoring
+from . import monitoring, results, scoring
 
 QUESTIONS_PER_CHECKIN = 5
 # Questions used in this many most recent *completed* check-ins are avoided.
@@ -106,7 +106,7 @@ def get_or_create_active_checkin(user):
             )
     except IntegrityError:
         # Another request started a check-in at the same moment: use that one.
-        return CheckIn.objects.get(user=user, completed_at__isnull=False) if False else CheckIn.objects.get(user=user, completed_at__isnull=True)
+        return CheckIn.objects.get(user=user, completed_at__isnull=True)
     return checkin
 
 
@@ -202,8 +202,18 @@ def submit_checkin(user, checkin_id, answers):
         items, ["answer", "follow_up_answer", "category", "score"]
     )
 
+    # Overall result from the answer scores, saved with the check-in.
+    summary = results.summarize([item.score for item in items])
+    checkin.total_score = summary["total"]
+    checkin.max_score = summary["max_total"]
+    checkin.result_level = summary["level"]
+    checkin.save(update_fields=["total_score", "max_score", "result_level"])
+
     # Phase 4: tell the related counselors (sent only after this commits).
     notification_triggers.checkin_submitted(checkin)
+    # Repeated Moderately Severe / Severe Distress results: tell the student.
+    if monitoring.alert_state(user)["active"]:
+        notification_triggers.result_alert(checkin)
     return checkin
 
 

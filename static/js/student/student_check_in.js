@@ -130,6 +130,11 @@ document.addEventListener("DOMContentLoaded", function () {
             }
 
             state.completed = true;
+            // Go straight to the "Your Check-in Results" page.
+            if (data && data.redirect_url) {
+                window.location.assign(data.redirect_url);
+                return;
+            }
             showSupportMessage(data && data.message);
             root.classList.add("hidden");
             if (els.complete) {

@@ -2,6 +2,8 @@ from django.conf import settings
 from django.db import models
 from django.db.models import Q
 
+from . import results
+
 
 class Question(models.Model):
     """A question in the check-in question bank.
@@ -68,6 +70,12 @@ class CheckIn(models.Model):
     reviewed_at = models.DateTimeField(null=True, blank=True)
     access_until = models.DateTimeField(null=True, blank=True)
 
+    # Overall result, saved when the check-in is submitted (see checkins/results.py).
+    # NULL / blank means the check-in could not be scored.
+    total_score = models.PositiveSmallIntegerField(null=True, blank=True)
+    max_score = models.PositiveSmallIntegerField(null=True, blank=True)
+    result_level = models.CharField(max_length=20, blank=True, choices=results.CHOICES)
+
     class Meta:
         ordering = ["-created_at"]
         constraints = [
@@ -88,6 +96,11 @@ class CheckIn(models.Model):
     @property
     def is_completed(self):
         return self.completed_at is not None
+
+    @property
+    def result(self):
+        """Display data for the overall result (label, icon, key points...), or None."""
+        return results.info(self.result_level)
 
 
 class CheckInQuestion(models.Model):

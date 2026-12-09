@@ -10,6 +10,7 @@ from django.http import JsonResponse
 from django.urls import reverse
 
 from appointments.models import Appointment
+from checkins.models import CheckIn
 from checkins.permissions import visible_checkins
 from followups.models import FollowUp
 from followups.permissions import visible_followups
@@ -53,6 +54,11 @@ def resolve_target_url(user, notification):
         # existing Phase 1/2 visibility rule.
         if staff and visible_checkins(user).filter(pk=pk).exists():
             return reverse("admin_checkin_detail", args=[pk])
+        # A student can open their own completed check-in in Mental Health Monitoring.
+        if not staff and CheckIn.objects.filter(
+            pk=pk, user=user, completed_at__isnull=False
+        ).exists():
+            return reverse("monitoring_detail", args=[pk])
         return None
 
     if kind == R.FOLLOWUP:

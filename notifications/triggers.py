@@ -111,6 +111,32 @@ def _send_checkin_submitted(checkin_id):
 
 
 # --------------------------------------------------------------------------
+# A2. Repeated high-concern results -> the student
+# --------------------------------------------------------------------------
+def result_alert(checkin):
+    """The student's recent check-ins were all Moderately Severe / Severe Distress."""
+    _after_commit(_send_result_alert, checkin.pk)
+
+
+def _send_result_alert(checkin_id):
+    from checkins.models import CheckIn
+
+    checkin = CheckIn.objects.select_related("user").filter(pk=checkin_id).first()
+    if checkin is None or not checkin.user.is_active:
+        return
+    create_notification(
+        checkin.user,
+        T.RESULT_ALERT,
+        "Please book an appointment",
+        "Your recent check-in results show ongoing distress. "
+        "Please book an appointment with a counselor as soon as you can.",
+        related_type=R.CHECKIN,
+        related_id=checkin.pk,
+        dedupe_key=f"result_alert:{checkin.pk}",
+    )
+
+
+# --------------------------------------------------------------------------
 # B-D. Follow-ups -> the student
 # --------------------------------------------------------------------------
 def followup_created(follow_up):

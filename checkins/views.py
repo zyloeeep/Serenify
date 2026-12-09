@@ -1,17 +1,17 @@
 import json
 
 from django.core.paginator import Paginator
-from django.http import HttpResponseBadRequest, JsonResponse
+from django.http import Http404, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
-from django.http import Http404, HttpResponseBadRequest, JsonResponse
+
 from apps.accounts.permissions import get_student_filter
 
 from motivation.personalization import general_message, message_for_items
 
 from .models import CheckIn
-from .permissions import staff_required, student_only, visible_checkins
 from .services import (
     NoQuestionsAvailable,
     SubmissionError,
@@ -20,7 +20,7 @@ from .services import (
     review_checkin,
     submit_checkin,
 )
-from . import analytics, scoring
+from . import analytics, monitoring, results, scoring
 from .permissions import (
     analytics_json_required,
     analytics_page_required,
@@ -79,7 +79,12 @@ def submit_checkin_view(request):
         message = message_for_items(checkin.items.all())
     except Exception:
         message = general_message()
-    return JsonResponse({"ok": True, "message": message})
+    return JsonResponse({
+        "ok": True,
+        "message": message,
+        # The browser goes straight to the Check-in Results page.
+        "redirect_url": reverse("checkin_results", args=[checkin.pk]),
+    })
 
 
 # ----- Counselor / administrator pages (server-rendered, no JSON API) -----
@@ -121,29 +126,67 @@ def admin_checkin_detail(request, pk):
     )
 
 
-# ----- Student check-in history (own records only) -----
+# ----- Student results and Mental Health Monitoring (own records only) -----
 def _own_completed_checkins(user):
-    return CheckIn.objects.filter(user=user, completed_at__isnull=False)
+    return monitoring.own_completed(user)
+
+
+def _result_context(checkin):
+    """What the result card needs: level info plus the score numbers."""
+    return {
+        "checkin": checkin,
+        "result": checkin.result,
+        "percent": (
+            round(checkin.total_score * 100 / checkin.max_score)
+            if checkin.total_score and checkin.max_score
+            else None
+        ),
+    }
 
 
 @never_cache
 @student_only
-def checkin_history(request):
-    queryset = _own_completed_checkins(request.user).order_by("-completed_at")
-    page = Paginator(queryset, 10).get_page(request.GET.get("page"))
-    return render(request, "pages/students/check_in_history.html", {"page": page})
-
-
-@never_cache
-@student_only
-def checkin_history_detail(request, pk):
+def checkin_results(request, pk):
+    """"Your Check-in Results": shown right after submitting a check-in."""
     # Filtering by user makes someone else's record a 404, never a 403.
     checkin = get_object_or_404(_own_completed_checkins(request.user), pk=pk)
-    return render(
-        request,
-        "pages/students/check_in_history_detail.html",
-        {"checkin": checkin, "items": checkin.items.all()},
-    )
+    try:
+        message = message_for_items(checkin.items.all())
+    except Exception:
+        message = general_message()
+    context = _result_context(checkin)
+    context.update({
+        "message": message,
+        "alert": monitoring.alert_state(request.user),
+        "is_high_concern": results.is_high_concern(checkin.result_level),
+    })
+    return render(request, "pages/students/check_in_results.html", context)
+
+
+@never_cache
+@student_only
+def monitoring_page(request):
+    """Mental Health Monitoring: every saved check-in result, newest first."""
+    queryset = _own_completed_checkins(request.user)
+    page = Paginator(queryset, 10).get_page(request.GET.get("page"))
+    # The most recent results as small faces, oldest on the left.
+    recent = list(reversed(list(queryset[:8])))
+    return render(request, "pages/students/monitoring.html", {
+        "page": page,
+        "recent": recent,
+        "summary": monitoring.summary(request.user),
+        "alert": monitoring.alert_state(request.user),
+    })
+
+
+@never_cache
+@student_only
+def monitoring_detail(request, pk):
+    # Filtering by user makes someone else's record a 404, never a 403.
+    checkin = get_object_or_404(_own_completed_checkins(request.user), pk=pk)
+    context = _result_context(checkin)
+    context["items"] = checkin.items.all()
+    return render(request, "pages/students/monitoring_detail.html", context)
 
 
 @never_cache

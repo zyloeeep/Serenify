@@ -21,6 +21,7 @@ This module has no Django imports so it is safe to use anywhere.
 LOGIN_HEADING = "A Little Reminder for You"
 RESOURCES_HEADING = "Words of Encouragement"
 RESOURCES_SUBHEADING = "You Are Not Alone"
+RESOURCES_PAGE_INTRO = "Quotes and inspirational messages to help you with your stress."
 CHECKIN_HEADING = "A Message for You"
 
 # Shown next to the post-check-in message and on the Resources page, so a
@@ -56,6 +57,56 @@ GENERAL_QUOTES = [
     "Give yourself credit for showing up today.",
     "There is room for you to learn, to rest, and to grow at your own pace.",
     "Hard moments change, and support can make them feel lighter.",
+]
+
+# ---------------------------------------------------------------------------
+# Resources page, "Inspirational Messages" tab.
+# Longer, warmer messages about handling stress. (The "Quotes" tab uses the
+# short GENERAL_QUOTES above.) Original Serenify wording, no author names.
+# ---------------------------------------------------------------------------
+INSPIRATIONAL_MESSAGES = [
+    "Stress does not mean you are failing. It means you are carrying a lot. Put one thing down for a moment, take a slow breath, and remember that you only have to take the next small step.",
+    "You do not have to have the whole semester figured out today. Choose the one task in front of you, give it your honest effort, and let that be enough for now.",
+    "Rest is not the opposite of progress. A tired mind learns slowly, and a rested one finds its way faster. Give yourself permission to pause without guilt.",
+    "Comparing your behind-the-scenes to everyone else's highlights is a heavy habit. Your pace is your own, and it is allowed to look different from the people around you.",
+    "On the days when everything feels loud, try the smallest kind thing: a glass of water, a short walk, a message to someone you trust. Small kindnesses to yourself add up.",
+    "Asking for help is not a sign of weakness. It is a sign that you take your wellbeing seriously. The people who care about you would rather hear from you than worry in silence.",
+    "A hard day is not a hard life. Feelings change, even the ones that seem permanent, and you have already made it through every difficult day so far.",
+    "You are allowed to say no, to take a break, and to set a boundary. Protecting your energy is part of taking care of your future.",
+    "Mistakes and setbacks are part of learning, not proof that you are not good enough. Be as patient with yourself as you would be with a friend who is learning something new.",
+    "When your thoughts race, bring yourself back to the present: feel your feet on the floor, name three things you can see, and breathe out slowly. You are here, and you are safe in this moment.",
+    "Your worth is not measured by your grades, your productivity, or how much you can handle. You matter because you are you, and that does not change on a stressful day.",
+    "Talking about how you feel can make it lighter. A friend, a family member, or a counselor can help you carry what feels too heavy to hold alone.",
+    "Healing and growing are rarely a straight line. Some days you will move forward, some days you will rest, and both are part of getting better.",
+    "Look back at how far you have come. The strength it took to get here is still in you, and it will help you with whatever comes next.",
+]
+
+# ---------------------------------------------------------------------------
+# Resources page, "Helplines" tab.
+# Philippine 24/7 crisis lines, checked against findahelpline.com. Numbers can
+# change, so the school should confirm them before going live.
+# ---------------------------------------------------------------------------
+HELPLINES = [
+    {
+        "name": "Emergency (police, fire, ambulance)",
+        "number": "911",
+        "note": "If you or someone near you is in immediate danger, call right away.",
+    },
+    {
+        "name": "NCMH Crisis Hotline",
+        "number": "1553",
+        "note": "National Center for Mental Health. Free and confidential, open 24/7.",
+    },
+    {
+        "name": "Hopeline Philippines",
+        "number": "(02) 8804-4673",
+        "note": "Free and confidential support for people in emotional distress, open 24/7.",
+    },
+    {
+        "name": "In Touch: Crisis Line",
+        "number": "+63 2 8893 7603",
+        "note": "Free and confidential crisis support, open 24/7.",
+    },
 ]
 
 # ---------------------------------------------------------------------------

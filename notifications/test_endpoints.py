@@ -298,8 +298,13 @@ class OpenNotificationTests(Base):
         n = self.note(self.admin, related=(R.CHECKIN, record.pk), kind=T.CHECKIN_SUBMITTED)
         self.assertOpens(self.admin, n, reverse("admin_checkin_detail", args=[record.pk]))
 
-    def test_student_can_never_open_a_checkin_page(self):
+    def test_student_opens_only_their_own_result_never_the_staff_page(self):
         record = self.checkin(self.student)
+        n = self.note(self.student, related=(R.CHECKIN, record.pk), kind=T.CHECKIN_SUBMITTED)
+        self.assertOpens(self.student, n, reverse("monitoring_detail", args=[record.pk]))
+
+    def test_student_cannot_open_another_students_checkin(self):
+        record = self.checkin(self.other_student)
         n = self.note(self.student, related=(R.CHECKIN, record.pk), kind=T.CHECKIN_SUBMITTED)
         self.assertBlocked(self.student, n)
 

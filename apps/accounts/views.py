@@ -21,11 +21,15 @@ from django.views.decorators.http import require_GET
 
 from apps.core.decorators import admin_required
 from appointments.permissions import visible_appointments
-from checkins import analytics
+from checkins import analytics, monitoring
 from checkins.permissions import can_view_all_checkins, visible_checkins
 from followups.permissions import visible_followups
 from motivation import catalog
-from motivation.selection import decorate_quotes, pick_resources_quotes
+from motivation.selection import (
+    decorate_quotes,
+    inspirational_for_page,
+    quotes_for_page,
+)
 
 from .forms import LoginForm, SignUpForm, email_taken, normalize_student_id, student_id_taken
 from .models import CounselorProfile, StudentProfile
@@ -204,7 +208,10 @@ MOODS = [
 
 @login_required
 def student_home(request):
-    return render(request, "pages/students/student_home.html", {"moods": MOODS})
+    return render(request, "pages/students/student_home.html", {
+        "moods": MOODS,
+        "alert": monitoring.alert_state(request.user),
+    })
 
 
 def check_in(request):
@@ -216,18 +223,19 @@ def appointments(request):
 
 
 def resources(request):
-    # A fresh random set of supportive messages on every open / refresh.
-    quotes = pick_resources_quotes(RESOURCES_QUOTE_COUNT)
+    """Resources: Quotes, Inspirational Messages and Helplines (tabs, no reload).
+
+    The order is shuffled on every open / refresh, so students see fresh words.
+    """
     return render(request, "pages/students/resources.html", {
-        "quotes": quotes,
-        "quote_cards": decorate_quotes(quotes),
-        "quotes_heading": catalog.RESOURCES_HEADING,
-        "quotes_subheading": catalog.RESOURCES_SUBHEADING,
+        "quote_cards": decorate_quotes(quotes_for_page()),
+        "message_cards": decorate_quotes(inspirational_for_page()),
+        "helplines": catalog.HELPLINES,
+        "page_intro": catalog.RESOURCES_PAGE_INTRO,
         "support_note": catalog.SUPPORT_NOTE,
     })
 
 
-RESOURCES_QUOTE_COUNT = 4
 DIRECTORY_PAGE_SIZE = 20
 
 

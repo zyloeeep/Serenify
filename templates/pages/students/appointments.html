@@ -78,6 +78,14 @@
         <a href="{% url 'check_in' %}" class="shrink-0 rounded-xl bg-[#1f1f5c] px-6 py-3 text-center font-semibold text-white transition hover:opacity-90">Go to Check-In</a>
       {% endif %}
     </div>
+  {% elif checkin_status.state == 'priority' %}
+    <div role="alert" class="mt-6 rounded-2xl border border-red-200 border-l-8 border-l-red-500 bg-white p-5 shadow-sm">
+      <p class="font-bold text-[#1f1f5c]">Please book an appointment right away</p>
+      <p class="mt-1 text-sm text-gray-600">
+        Your recent check-ins show ongoing distress. You can book now without waiting for a review.
+        Choose a counselor, date and time below.
+      </p>
+    </div>
   {% elif checkin_status %}
     <div role="status" class="mt-6 rounded-2xl border border-blue-200 border-l-8 border-l-blue-500 bg-white p-5 shadow-sm">
       <p class="font-bold text-[#1f1f5c]">You can book until {{ checkin_status.access_until|date:"M d, Y g:i A" }}</p>

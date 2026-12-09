@@ -23,8 +23,19 @@ load_dotenv(BASE_DIR / ".env", override=True)
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.getenv("SECRET_KEY")
-DEBUG = os.getenv("DEBUG", "False") == "True"
+# DEBUG defaults to True so a fresh clone runs (and serves CSS/JS) without a .env file.
+# Set DEBUG=False in .env for any real deployment.
+DEBUG = os.getenv("DEBUG", "True").strip().strip('"').lower() == "true"
+
+# A missing SECRET_KEY used to crash the server (login needs it). A throw-away
+# development key is used only while DEBUG is on; production must set its own.
+SECRET_KEY = os.getenv("SECRET_KEY", "").strip().strip('"')
+if not SECRET_KEY:
+    if not DEBUG:
+        from django.core.exceptions import ImproperlyConfigured
+        raise ImproperlyConfigured("Set SECRET_KEY in your .env file when DEBUG is False.")
+    SECRET_KEY = "dev-only-insecure-key-change-me"
+
 ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
 
 # Email
@@ -48,7 +59,7 @@ else:
         }
     }
 
-DEFAULT_FROM_EMAIL = f"Serenify <{os.environ.get('DEFAULT_FROM_EMAIL')}>"
+DEFAULT_FROM_EMAIL = f"Serenify <{os.environ.get('DEFAULT_FROM_EMAIL') or 'noreply@serenify.local'}>"
 
 # Application definition
 
@@ -91,7 +102,6 @@ TEMPLATES = [
                 'django.template.context_processors.debug',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
-                'apps.core.context_processors.sidebar_data',
             ],
         },
     },
@@ -151,7 +161,11 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
-STATICFILES_DIRS = [BASE_DIR / 'static']   # <-- add this line
+STATICFILES_DIRS = [BASE_DIR / 'static']
+
+# Uploaded files (not used yet, but config/urls.py serves MEDIA_URL in development).
+MEDIA_URL = "media/"
+MEDIA_ROOT = BASE_DIR / "media"
 
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "home"

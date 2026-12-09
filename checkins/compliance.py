@@ -10,6 +10,8 @@ needed. The student's state is decided by that latest completed check-in:
   approved      reviewer allowed booking, and now <= access_until
                 (approval time + 5 days)              -> CAN book
   overdue       approval expired (5 days passed)      -> must complete a new check-in
+  priority      the last 3 check-ins were all Moderately Severe / Severe Distress
+                -> CAN book right away, without waiting for a review
 
 Everything is computed from stored timestamps, so it needs no login and no
 scheduled task to be correct. Staff accounts are never restricted.
@@ -18,6 +20,7 @@ from datetime import timedelta
 
 from django.utils import timezone
 
+from . import monitoring
 from .models import CheckIn
 
 # How long booking stays open after a counselor allows it.
@@ -68,6 +71,12 @@ def get_checkin_status(user, now=None):
         status["state"] = "declined"
     else:
         status["state"] = "under_review"
+
+    # Ongoing high-concern results: never make the student wait for a review.
+    if status["restricted"] and monitoring.alert_state(user)["active"]:
+        status["state"] = "priority"
+        status["restricted"] = False
+        status["is_overdue"] = False
 
     return status
 

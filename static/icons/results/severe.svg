@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 0 216 200" role="img">
+<defs>
+<radialGradient id="pin_body" cx="0.34" cy="0.26" r="0.95">
+  <stop offset="0" stop-color="#ffd6d6"/><stop offset="0.5" stop-color="#ff7a7a"/><stop offset="1" stop-color="#e23b3b"/>
+</radialGradient>
+<linearGradient id="pin_shade" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0.55" stop-color="#e23b3b" stop-opacity="0"/><stop offset="1" stop-color="#e23b3b" stop-opacity="0.55"/>
+</linearGradient>
+<radialGradient id="pin_blush" cx="0.5" cy="0.5" r="0.5">
+  <stop offset="0" stop-color="#ff6fa3" stop-opacity="0.75"/><stop offset="1" stop-color="#ff6fa3" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="pin_heart" cx="0.35" cy="0.25" r="0.9">
+  <stop offset="0" stop-color="#ffd6c2"/><stop offset="0.5" stop-color="#ff8fa8"/><stop offset="1" stop-color="#e5506f"/>
+</radialGradient>
+<filter id="pin_soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<ellipse cx="100" cy="186" rx="64" ry="9" fill="#5b3fb0" opacity="0.22" filter="url(#pin_soft)"/>
+<path d="M100 26 C128 22 150 34 160 54 C184 60 196 84 194 110 C192 152 160 180 100 180 C40 180 8 152 6 110 C4 84 16 60 40 54 C50 34 72 22 100 26 Z" fill="url(#pin_body)"/>
+<path d="M100 26 C128 22 150 34 160 54 C184 60 196 84 194 110 C192 152 160 180 100 180 C40 180 8 152 6 110 C4 84 16 60 40 54 C50 34 72 22 100 26 Z" fill="url(#pin_shade)"/>
+<ellipse cx="62" cy="52" rx="26" ry="13" fill="#fff" opacity="0.62" transform="rotate(-28 62 52)"/>
+<circle cx="36" cy="82" r="5" fill="#fff" opacity="0.7"/>
+<ellipse cx="164" cy="150" rx="14" ry="7" fill="#fff" opacity="0.22" transform="rotate(-35 164 150)"/>
+<ellipse cx="52" cy="126" rx="17" ry="11" fill="url(#pin_blush)"/>
+<ellipse cx="148" cy="126" rx="17" ry="11" fill="url(#pin_blush)"/>
+<ellipse cx="70" cy="104" rx="11" ry="14" fill="#25285e"/><circle cx="73.5" cy="98" r="4.6" fill="#fff"/><circle cx="66.5" cy="109" r="2.2" fill="#fff" opacity="0.9"/><ellipse cx="130" cy="104" rx="11" ry="14" fill="#25285e"/><circle cx="133.5" cy="98" r="4.6" fill="#fff"/><circle cx="126.5" cy="109" r="2.2" fill="#fff" opacity="0.9"/><path d="M62 124 C56 134 58 142 66 142 C74 142 74 132 62 124Z" fill="#8fd3ff" stroke="#fff" stroke-width="1.5"/><path d="M54 88 L82 78" stroke="#25285e" stroke-width="4.5" stroke-linecap="round"/><path d="M146 88 L118 78" stroke="#25285e" stroke-width="4.5" stroke-linecap="round"/>
+<path d="M88 136 Q100 122 112 136" fill="none" stroke="#25285e" stroke-width="5.5" stroke-linecap="round"/>
+
+</svg>

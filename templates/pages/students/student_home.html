@@ -17,6 +17,10 @@
     <img class="sx-hero-art" src="{% static 'images/mascots/family.svg' %}" alt="">
   </div>
 
+  {% if alert.active %}
+  <div class="mt-6">{% include "components/results/alert.html" %}</div>
+  {% endif %}
+
   {% login_quote %}
 
   <section class="sx-panel mt-8 p-5 sm:p-6">
@@ -48,18 +52,18 @@
 
   <div class="mt-4 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
 
-    <a href="{% url 'check_in' %}"
+    <a href="{% url 'appointments' %}"
       class="sx-action sx-tone-lavender rounded-2xl p-5 text-center shadow-sm hover:shadow-md sm:p-6">
       <img src="{% static 'icons/actions/headphone.svg' %}" alt="" class="mx-auto h-12 w-12">
       <p class="mt-3 text-lg font-bold text-[#1f1f5c]">Book an Appointment</p>
       <p class="mt-2 text-sm text-[#1f1f5c]">Choose a time that works best for you, and we'll handle the rest.</p>
     </a>
 
-    <a href="{% url 'appointments' %}"
+    <a href="{% url 'monitoring' %}"
       class="sx-action sx-tone-pink rounded-2xl p-5 text-center shadow-sm hover:shadow-md sm:p-6">
       <img src="{% static 'icons/actions/history.svg' %}" alt="" class="mx-auto h-12 w-12">
-      <p class="mt-3 text-lg font-bold text-[#1f1f5c]">View My History</p>
-      <p class="mt-2 text-sm text-[#1f1f5c]">Check your past appointments, notes, and activity in one place.</p>
+      <p class="mt-3 text-lg font-bold text-[#1f1f5c]">Mental Health Monitoring</p>
+      <p class="mt-2 text-sm text-[#1f1f5c]">See every saved check-in result, with the date, time and your answers.</p>
     </a>
 
     <a href="{% url 'resources' %}"

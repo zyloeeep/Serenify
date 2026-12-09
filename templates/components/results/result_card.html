@@ -1,0 +1,44 @@
+{% load static %}
+{# Expects: result (level info dict), checkin. Used on the results page and the monitoring detail page. #}
+{% if result %}
+<section class="sx-result-card sx-result-{{ result.key }}" aria-label="Overall mental health result">
+  <img class="sx-result-art" src="{% static result.icon %}" alt="">
+  <div class="sx-result-body">
+    <p class="text-lg font-bold text-[#1f1f5c]">Your overall mental health</p>
+    <p class="sx-result-label">{{ result.label }}</p>
+    <p class="sx-result-desc">{{ result.description }}</p>
+    {% if checkin.total_score %}
+      <span class="sx-score-pill">Score: {{ checkin.total_score }} / {{ checkin.max_score }}</span>
+    {% endif %}
+  </div>
+
+  {# Where this result sits on the five-level scale #}
+  <div class="sx-scale" role="img" aria-label="Result scale: {{ result.label }} is level {{ result.rank }} of 5">
+    <div class="sx-scale-bar">
+      <span class="sx-scale-seg sx-result-normal{% if result.rank == 1 %} is-on{% endif %}"></span>
+      <span class="sx-scale-seg sx-result-mild{% if result.rank == 2 %} is-on{% endif %}"></span>
+      <span class="sx-scale-seg sx-result-moderate{% if result.rank == 3 %} is-on{% endif %}"></span>
+      <span class="sx-scale-seg sx-result-moderately_severe{% if result.rank == 4 %} is-on{% endif %}"></span>
+      <span class="sx-scale-seg sx-result-severe{% if result.rank == 5 %} is-on{% endif %}"></span>
+    </div>
+    <div class="sx-scale-labels" aria-hidden="true"><span>Optimal</span><span>Severe</span></div>
+  </div>
+</section>
+
+<section class="sx-result-{{ result.key }} mt-8" aria-label="Key points">
+  <h2 class="text-lg font-bold text-[#1f1f5c]">Key Points</h2>
+  <ul class="sx-keypoints">
+    {% for point in result.key_points %}
+    <li>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg>
+      <span>{{ point }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% else %}
+<section class="sx-panel p-5 sm:p-6">
+  <p class="text-lg font-bold text-[#1f1f5c]">No overall result for this check-in</p>
+  <p class="mt-1 text-sm text-gray-600">Some answers could not be scored, so a result level is not available. Your answers are still saved.</p>
+</section>
+{% endif %}

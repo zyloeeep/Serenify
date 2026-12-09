@@ -147,23 +147,36 @@ class ResourcesPageTests(TestCase):
         self.client = Client()
         self.client.login(username="20240002", password=PASSWORD)
 
-    def test_shows_heading_and_several_distinct_quotes(self):
+    def test_shows_quotes_and_inspirational_messages_tabs(self):
         response = self.client.get(reverse("resources"))
-        self.assertContains(response, "Words of Encouragement")
         self.assertContains(response, "Mental Health Resources")
-        quotes = response.context["quotes"]
-        cards = response.context["quote_cards"]
-        self.assertEqual([c["text"] for c in cards], quotes)
-        self.assertTrue(all(c["tone"] and c["mascot"] for c in cards))
+        self.assertContains(response, ">Quotes<")
+        self.assertContains(response, ">Inspirational Messages<")
+        self.assertContains(response, ">Helplines<")
+        # The old Articles / Tips tabs are gone.
+        self.assertNotContains(response, ">Articles<")
+        self.assertNotContains(response, ">Tips<")
         self.assertContains(response, "sx-quote-card-sm")
-        self.assertGreaterEqual(len(quotes), 3)
-        self.assertEqual(len(quotes), len(set(quotes)))
         self.assertIn(catalog.SUPPORT_NOTE, response.content.decode().replace("&#x27;", "'"))
 
-    def test_quotes_change_between_loads(self):
+    def test_every_quote_and_message_is_listed_once(self):
+        response = self.client.get(reverse("resources"))
+        quotes = [c["text"] for c in response.context["quote_cards"]]
+        messages = [c["text"] for c in response.context["message_cards"]]
+        self.assertEqual(sorted(quotes), sorted(set(catalog.GENERAL_QUOTES)))
+        self.assertEqual(sorted(messages), sorted(set(catalog.INSPIRATIONAL_MESSAGES)))
+        self.assertTrue(all(c["tone"] and c["mascot"] for c in response.context["quote_cards"]))
+
+    def test_helplines_are_shown(self):
+        response = self.client.get(reverse("resources"))
+        for line in catalog.HELPLINES:
+            self.assertContains(response, line["number"])
+
+    def test_order_changes_between_loads(self):
         seen = set()
         for _ in range(15):
-            seen.add(tuple(self.client.get(reverse("resources")).context["quotes"]))
+            response = self.client.get(reverse("resources"))
+            seen.add(tuple(c["text"] for c in response.context["quote_cards"]))
         self.assertGreater(len(seen), 1)
 
     def test_requires_login_and_is_student_only(self):

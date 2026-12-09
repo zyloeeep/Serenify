@@ -1,4 +1,5 @@
 from django.urls import path
+from django.views.generic import RedirectView
 
 from . import views
 
@@ -6,9 +7,17 @@ urlpatterns = [
     # Student (JSON, used by the check-in page)
     path("check-in/start/", views.start_checkin, name="checkin_start"),
     path("check-in/submit/", views.submit_checkin_view, name="checkin_submit"),
-    # Student history (own records only)
-    path("check-in/history/", views.checkin_history, name="checkin_history"),
-    path("check-in/history/<int:pk>/", views.checkin_history_detail, name="checkin_history_detail"),
+    # Student results + Mental Health Monitoring (own records only)
+    path("check-in/results/<int:pk>/", views.checkin_results, name="checkin_results"),
+    path("monitoring/", views.monitoring_page, name="monitoring"),
+    path("monitoring/<int:pk>/", views.monitoring_detail, name="monitoring_detail"),
+    # Old "history" addresses keep working (bookmarks).
+    path("check-in/history/", RedirectView.as_view(pattern_name="monitoring"), name="checkin_history"),
+    path(
+        "check-in/history/<int:pk>/",
+        RedirectView.as_view(pattern_name="monitoring_detail"),
+        name="checkin_history_detail",
+    ),
     # Counselors / administrators
     path("admin-panel/check-ins/", views.admin_checkins, name="admin_checkins"),
     path("admin-panel/check-ins/<int:pk>/", views.admin_checkin_detail, name="admin_checkin_detail"),

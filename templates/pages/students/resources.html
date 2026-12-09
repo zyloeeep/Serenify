@@ -1,15 +1,71 @@
 {% extends "base.html" %}
 {% load static %}
+{% block title %}Mental Health Resources | Serenify{% endblock %}
 
 {% block content %}
-<div class="px-12 py-10 max-w-5xl">
+<div class="max-w-6xl px-4 py-6 sm:px-8 lg:px-12 lg:py-10">
 
-<h1 class="text-3xl font-bold text-[#1f1f5c]">Mental Health Resources</h1>
+  <div class="sx-section-banner">
+    <img src="{% static 'images/mascots/mint-wink.svg' %}" alt="">
+    <div>
+      <h1 class="text-2xl font-bold text-[#1f1f5c] sm:text-3xl">Mental Health Resources</h1>
+      <p class="mt-1 text-base text-[#1f1f5c]">{{ page_intro }}</p>
+    </div>
+  </div>
 
-{# Motivational quotes (random on every load). Component: components/motivation/resources_quotes.html #}
-{% include "components/motivation/resources_quotes.html" %}
+  {# ----- Filter tabs (the sections below are all in the page; the buttons only show/hide them) ----- #}
+  <div id="resource-tabs" class="sx-tabs mt-6" role="tablist" aria-label="Resource types">
+    <button type="button" role="tab" class="sx-tab" data-filter="all" aria-selected="true">All</button>
+    <button type="button" role="tab" class="sx-tab" data-filter="quotes" aria-selected="false">Quotes</button>
+    <button type="button" role="tab" class="sx-tab" data-filter="messages" aria-selected="false">Inspirational Messages</button>
+    <button type="button" role="tab" class="sx-tab" data-filter="helplines" aria-selected="false">Helplines</button>
+  </div>
 
-{# ADD THE MAIN RESOURCES CONTENT BELOW THIS LINE (articles, videos, links, ...). #}
+  {# ----- Quotes ----- #}
+  <section class="mt-8" data-kind="quotes" aria-labelledby="quotes-heading">
+    <h2 id="quotes-heading" class="text-xl font-bold text-[#1f1f5c]">Quotes</h2>
+    <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+      {% for card in quote_cards %}
+      <blockquote class="sx-quote-card sx-quote-card-sm sx-tone-{{ card.tone }}" style="margin:0;">
+        <div class="sx-quote-body">
+          <span class="sx-quote-mark" aria-hidden="true">&ldquo;</span>
+          <p class="sx-quote-text">{{ card.text }}</p>
+        </div>
+        <img class="sx-quote-art" src="{% static card.mascot %}" alt="">
+      </blockquote>
+      {% endfor %}
+    </div>
+  </section>
 
+  {# ----- Inspirational messages ----- #}
+  <section class="mt-10" data-kind="messages" aria-labelledby="messages-heading">
+    <h2 id="messages-heading" class="text-xl font-bold text-[#1f1f5c]">Inspirational Messages</h2>
+    <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+      {% for card in message_cards %}
+      <article class="sx-msg-card sx-msg-long sx-tone-{{ card.tone }}" style="background-clip: padding-box;">
+        <p class="sx-msg-kind">Message for you</p>
+        <p class="sx-msg-text">{{ card.text }}</p>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  {# ----- Helplines ----- #}
+  <section class="mt-10" data-kind="helplines" aria-labelledby="helplines-heading">
+    <h2 id="helplines-heading" class="text-xl font-bold text-[#1f1f5c]">Helplines</h2>
+    <p class="mt-1 text-sm text-[#55557a]">If you need to talk to someone right now, these lines are free and open all day.</p>
+    <ul class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+      {% for line in helplines %}
+      <li class="sx-helpline">
+        <p class="font-bold text-[#1f1f5c]">{{ line.name }}</p>
+        <p class="mt-1 text-xl font-extrabold text-[#2e3a8f]">{{ line.number }}</p>
+        <p class="mt-1 text-sm text-[#55557a]">{{ line.note }}</p>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <p class="mt-8 text-sm text-gray-500">{{ support_note }}</p>
 </div>
+<script src="{% static 'js/student/resources_tabs.js' %}"></script>
 {% endblock %}

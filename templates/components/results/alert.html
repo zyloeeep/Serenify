@@ -1,0 +1,14 @@
+{# Urgent alert: the last 3 check-ins were all Moderately Severe or Severe Distress. Expects: alert. #}
+{% if alert.active %}
+<div class="sx-alert" role="alert" id="appointment-alert">
+  <div class="sx-alert-body">
+    <p class="sx-alert-title">Please book an appointment right away</p>
+    <p class="sx-alert-text">
+      Your last {{ alert.streak_length }} check-in results were all
+      <strong>Moderately Severe</strong> or <strong>Severe Distress</strong>.
+      You do not have to go through this alone. A counselor can help, and you can book a time now without waiting for a review.
+    </p>
+  </div>
+  <a href="{% url 'appointments' %}" class="sx-btn-alert px-7 py-3 text-base">Book an Appointment</a>
+</div>
+{% endif %}

@@ -28,8 +28,6 @@ The system is developed using **Django, HTML, Tailwind CSS, and JavaScript,** wi
 
 ### In progress
 
-- Appointments
-- Resources
 - Admin profile
 
 ---
@@ -145,81 +143,81 @@ Mental_Health_Check-In/
 
 ---
 
-## Getting Started
+## Getting Started (step by step)
 
-### Prerequisites
+You need **Python 3.12+** and **Node.js 20+** (with npm). Open a terminal in the folder that contains `manage.py`.
 
-- Python 3.x
-- Node.js and npm
-- Git
-
-### 1. Clone the repository
-
-```
-git clone https://github.com/zyloeeep/Mental_Health_Check-In.git
-cd Mental_Health_Check-In
-```
-
-If the project is inside another folder after cloning, `cd` into the folder that contains `manage.py` and `package.json`.
-
-### 2. Set up the Python environment
+**1. Create and activate a virtual environment**
 
 ```
 python -m venv venv
-venv\Scripts\activate
+venv\Scripts\activate          # Windows
+source venv/bin/activate        # macOS / Linux
+```
+
+**2. Install the Python packages**
+
+```
 pip install -r requirements.txt
 ```
 
-### 3. Install Tailwind and other npm packages
+**3. Install the Tailwind packages**
 
 ```
 npm install
 ```
 
-### 4. Configure environment variables
+**4. Create your `.env` file**
 
-Copy `.env.example` to `.env` and fill in your values:
+Copy `.env.example` to `.env` (Windows: `copy .env.example .env`). The defaults work as they are. Without Gmail details, password-reset emails are printed in the terminal instead of being sent.
 
-```
-EMAIL_HOST_USER=your-email@gmail.com
-EMAIL_HOST_PASSWORD=your-gmail-app-password
-DEFAULT_FROM_EMAIL=your-email@gmail.com
-```
-
-`EMAIL_HOST_PASSWORD` must be a Gmail **App Password**, not your normal Gmail password.
-
-> Never commit your `.env` file. It is already listed in `.gitignore`.
-
-### 5. Set up the database
+**5. Create the database**
 
 ```
 python manage.py migrate
 python manage.py createsuperuser
 ```
 
-The superuser is used as an admin account (`is_staff`).
+The superuser is the administrator account (`is_staff`). Students create their own accounts on the Sign Up page.
 
-`migrate` also creates the check-in tables and fills the question bank. To confirm the migrations match the models, run `python manage.py makemigrations --check --dry-run` (it should say "No changes detected").
-
-### 6. Run the project
-
-You need **two terminals** running at the same time.
-
-**Terminal 1: Tailwind (watches and compiles CSS)**
+**6. Build the CSS** (once; the compiled file is already included)
 
 ```
-npm run dev
+npm run build
 ```
 
-**Terminal 2: Django server**
+**7. Start the server**
 
 ```
 python manage.py runserver
 ```
 
-Then open [http://127.0.0.1:8000/](http://127.0.0.1:8000/).
+Open http://127.0.0.1:8000/ . Stop with `Ctrl + C`.
 
-If styles are missing, make sure `npm run dev` is running, then hard refresh the browser (`Ctrl + Shift + R`).
+While editing templates, run `npm run dev` in a second terminal so new Tailwind classes are compiled automatically.
+
+**Run the tests** (optional): `python manage.py test`
+
+---
+
+## Check-in Results and Mental Health Monitoring
+
+- **Scoring.** Each answer is worth 1 to 5 points (`checkins/scoring.py`). The 5 answers add up to a total from 5 to 25, saved with the check-in.
+- **Five results** (`checkins/results.py`):
+
+| Total | Result |
+|---|---|
+| 21 - 25 | Normal / Optimal Well-being |
+| 17 - 20 | Mild / Low Stress |
+| 13 - 16 | Moderate Stress |
+| 9 - 12 | Moderately Severe |
+| 5 - 8 | Severe Distress |
+
+- **Results page** (`/check-in/results/<id>/`): shown right after Submit. **View Resources** opens the Resources page.
+- **Mental Health Monitoring** (`/monitoring/`): every saved result with date, time, level and score. **View answers** shows every answer and its points. Results are private to the student.
+- **Appointment alert.** If a student's last **3** check-ins were all Moderately Severe or Severe Distress, a red "Please book an appointment right away" alert appears on Home, Monitoring and the results page, a notification is sent, and the student may book at once without waiting for counselor approval. Change the number in `ALERT_STREAK` in `checkins/results.py`.
+- **Resources** (`/resources/`): tabs for Quotes, Inspirational Messages and Helplines. All text is in `motivation/catalog.py`. Please confirm the helpline numbers with your school before going live.
+- Results describe self-reported answers only. They are not a diagnosis.
 
 ---
 
@@ -230,11 +228,15 @@ If styles are missing, make sure `npm run dev` is running, then hard refresh the
 | `/` | Login page |
 | `/signup/` | Create account |
 | `/logout/` | Log out |
-| `/home/` | Student home |
-| `/student/profile/` | Student profile |
+| `/student-home/` | Student home |
+| `/profile/` | Profile |
 | `/check-in/` | Student check-in page |
 | `/check-in/start/` | (POST, student) Get this check-in's questions |
 | `/check-in/submit/` | (POST, student) Submit answers |
+| `/check-in/results/<id>/` | Your Check-in Results |
+| `/monitoring/` | Mental Health Monitoring |
+| `/monitoring/<id>/` | One saved check-in with all answers |
+| `/resources/` | Quotes, Inspirational Messages, Helplines |
 | `/admin-panel/` | Admin home |
 | `/admin-panel/check-ins/` | Counselor / admin list of check-ins |
 | `/admin-panel/check-ins/<id>/` | Counselor / admin check-in answers |

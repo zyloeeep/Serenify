@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Your Check-in Results | Serenify{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl px-4 py-6 sm:px-8 lg:px-12 lg:py-10">
+
+  <h1 class="break-words text-2xl font-bold text-[#1f1f5c] sm:text-3xl">Your Check-in Results</h1>
+  <p class="mt-1 text-base text-[#1f1f5c] sm:text-lg">
+    Date: {{ checkin.completed_at|date:"F j, Y" }} &middot; {{ checkin.completed_at|date:"g:i A" }}
+  </p>
+
+  {% if alert.active %}
+  <div class="mt-6">{% include "components/results/alert.html" %}</div>
+  {% elif is_high_concern %}
+  <div class="sx-alert mt-6" role="alert">
+    <div class="sx-alert-body">
+      <p class="sx-alert-title">Talking to a counselor can help</p>
+      <p class="sx-alert-text">
+        This result suggests you may be having a hard time. Please consider booking an appointment.
+      </p>
+    </div>
+    <a href="{% url 'appointments' %}" class="sx-btn-alert px-7 py-3 text-base">View Appointments</a>
+  </div>
+  {% endif %}
+
+  <div class="mt-8">
+    {% include "components/results/result_card.html" %}
+  </div>
+
+  {# Supportive message chosen from this student's own answers (never stored). #}
+  {% if message %}
+  <div class="sx-quote-card mt-8">
+    <div class="sx-quote-body">
+      <p class="sx-quote-label">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z" fill="#2e3a8f"/></svg>
+        <span>{{ message.heading }}</span>
+      </p>
+      <span class="sx-quote-mark" aria-hidden="true">&ldquo;</span>
+      <p class="sx-quote-text">{{ message.text }}</p>
+      <p class="sx-quote-note">{{ message.note }}</p>
+    </div>
+    <img class="sx-quote-art" src="{% static 'images/mascots/lavender-heart.svg' %}" alt="">
+  </div>
+  {% endif %}
+
+  <p class="mt-6 text-sm text-gray-500">
+    This result is based on your own answers. It is not a diagnosis.
+  </p>
+
+  <div class="mt-6 flex flex-wrap justify-end gap-3">
+    <a href="{% url 'monitoring' %}" class="sx-btn-soft px-8 py-3 text-base">View Monitoring</a>
+    <a href="{% url 'resources' %}" class="sx-btn px-8 py-3 text-base">View Resources</a>
+  </div>
+</div>
+{% endblock %}

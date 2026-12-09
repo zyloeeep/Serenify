@@ -24,6 +24,7 @@ class Notification(models.Model):
         APPOINTMENT_REQUESTED = "appointment_requested", "Appointment requested"
         APPOINTMENT_CONFIRMED = "appointment_confirmed", "Appointment confirmed"
         APPOINTMENT_CANCELLED = "appointment_cancelled", "Appointment cancelled"
+        RESULT_ALERT = "result_alert", "Please book an appointment"
         APPOINTMENT_CANCELLED_BY_STUDENT = (
             "appointment_cancelled_by_student",
             "Appointment cancelled by student",

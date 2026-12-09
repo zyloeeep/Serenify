@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Mental Health Monitoring | Serenify{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl px-4 py-6 sm:px-8 lg:px-12 lg:py-10">
+
+  <h1 class="break-words text-2xl font-bold text-[#1f1f5c] sm:text-3xl">Mental Health Monitoring</h1>
+  <p class="mt-1 max-w-3xl text-base text-[#1f1f5c] sm:text-lg">
+    Every check-in result you have saved, with the date and time. Only you can see these records.
+  </p>
+
+  {% if alert.active %}
+  <div class="mt-6">{% include "components/results/alert.html" %}</div>
+  {% endif %}
+
+  {# ----- Summary tiles ----- #}
+  <div class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <div class="sx-stat">
+      <p class="sx-stat-label">Check-ins completed</p>
+      <p class="sx-stat-value">{{ summary.count }}</p>
+    </div>
+    <div class="sx-stat">
+      <p class="sx-stat-label">Latest result</p>
+      {% if summary.latest_result %}
+      <p class="mt-2 sx-result-{{ summary.latest_result.key }}">
+        <span class="sx-chip"><img src="{% static summary.latest_result.icon %}" alt="">{{ summary.latest_result.short }}</span>
+      </p>
+      {% else %}
+      <p class="sx-stat-value">&ndash;</p>
+      {% endif %}
+    </div>
+    <div class="sx-stat">
+      <p class="sx-stat-label">Last check-in</p>
+      <p class="sx-stat-value" style="font-size:1.15rem;">
+        {% if summary.latest %}{{ summary.latest.completed_at|date:"M d, Y" }}<br><span class="text-sm font-semibold text-[#55557a]">{{ summary.latest.completed_at|date:"g:i A" }}</span>{% else %}&ndash;{% endif %}
+      </p>
+    </div>
+  </div>
+
+  {# ----- Recent results strip ----- #}
+  {% if recent %}
+  <section class="sx-panel mt-8 p-5 sm:p-6" aria-label="Recent results">
+    <h2 class="text-lg font-bold text-[#1f1f5c]">Recent results</h2>
+    <p class="mt-1 text-sm text-gray-500">Oldest on the left, newest on the right. Select one to see your answers.</p>
+    <div class="sx-strip mt-4">
+      {% for c in recent %}
+      {% if c.result %}
+      <a href="{% url 'monitoring_detail' c.pk %}" class="sx-result-{{ c.result.key }}" title="{{ c.result.short }} on {{ c.completed_at|date:'M d, Y g:i A' }}">
+        <img src="{% static c.result.icon %}" alt="{{ c.result.short }}">
+        <span>{{ c.completed_at|date:"M d" }}</span>
+      </a>
+      {% endif %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {# ----- All saved results ----- #}
+  <section class="sx-panel mt-8 p-5 sm:p-6">
+    <h2 class="text-lg font-bold text-[#1f1f5c]">All check-in results</h2>
+    <div class="table-scroll mt-4 overflow-x-auto" tabindex="0" role="region" aria-label="Check-in results (scrolls sideways on small screens)">
+      <table class="responsive-table w-full text-left text-[#1f1f5c]">
+        <thead>
+          <tr class="border-b border-gray-200 text-base">
+            <th class="py-3 pr-4 font-bold">Date</th>
+            <th class="py-3 pr-4 font-bold">Time</th>
+            <th class="py-3 pr-4 font-bold">Result</th>
+            <th class="py-3 pr-4 font-bold">Score</th>
+            <th class="py-3 pr-4 font-bold">Answers</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          {% for c in page %}
+          <tr class="text-sm">
+            <td data-label="Date" class="py-3 pr-4 font-medium">{{ c.completed_at|date:"M d, Y" }}</td>
+            <td data-label="Time" class="py-3 pr-4 text-gray-600">{{ c.completed_at|date:"g:i A" }}</td>
+            <td data-label="Result" class="py-3 pr-4">
+              {% if c.result %}
+              <span class="sx-result-{{ c.result.key }}"><span class="sx-chip"><img src="{% static c.result.icon %}" alt="">{{ c.result.short }}</span></span>
+              {% else %}
+              <span class="text-gray-500">Not scored</span>
+              {% endif %}
+            </td>
+            <td data-label="Score" class="py-3 pr-4 text-gray-600">{% if c.total_score %}{{ c.total_score }} / {{ c.max_score }}{% else %}&ndash;{% endif %}</td>
+            <td data-label="Answers" class="py-3 pr-4">
+              <a href="{% url 'monitoring_detail' c.pk %}" class="font-semibold underline">View answers</a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="5" class="py-8 text-center text-sm text-gray-500">
+              You have no saved check-in results yet.
+              <a href="{% url 'check_in' %}" class="font-semibold text-[#1f1f5c] underline">Take your first check-in</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if page.has_other_pages %}
+    <div class="mt-4 flex items-center justify-between text-sm text-[#1f1f5c]">
+      {% if page.has_previous %}
+        <a href="?page={{ page.previous_page_number }}" class="font-semibold underline">Previous</a>
+      {% else %}<span></span>{% endif %}
+      <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}
+        <a href="?page={{ page.next_page_number }}" class="font-semibold underline">Next</a>
+      {% else %}<span></span>{% endif %}
+    </div>
+    {% endif %}
+  </section>
+
+  <p class="mt-6 text-sm text-gray-500">Results are based on your own answers. They are not a diagnosis.</p>
+</div>
+{% endblock %}

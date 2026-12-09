@@ -294,7 +294,7 @@ class StudentAccessTests(Base):
         client = self.login(self.student)
         for url in (
             reverse("appointments"),
-            reverse("checkin_history"),
+            reverse("monitoring"),
             reverse("followup_detail", args=[follow_up.pk]),
         ):
             response = client.get(url)
