@@ -212,141 +212,92 @@ Serenify/
 └── README.md               # Project documentation
 ```
 
-Getting Started
-Prerequisites
+## Getting Started
+
+### Prerequisites
+
 Before running the project, make sure you have installed:
+
 - Python 3.12 or a compatible version
 - Node.js and npm
 - Git (optional)
-1. Clone the Repository
+
+### 1. Clone the Repository
+
+```bash
 git clone <repository-url>
 cd Serenify
+```
 
+### 2. Create a Virtual Environment
 
-2. Create a Virtual Environment
+```bash
 python -m venv venv
-
+```
 
 Activate the virtual environment.
 
-Windows:
+**Windows:**
+
+```bash
 venv\Scripts\activate
+```
 
+**macOS / Linux:**
 
-macOS / Linux:
+```bash
 source venv/bin/activate
+```
 
+### 3. Install Python Dependencies
 
-3. Install Python Dependencies
+```bash
 pip install -r requirements.txt
+```
 
+### 4. Install Frontend Dependencies
 
-4. Install Frontend Dependencies
+```bash
 npm install
+```
 
+### 5. Configure Environment Variables
 
-5. Configure Environment Variables
-Create a .env file in the project root directory.
+Create a `.env` file in the project root directory.
 
-Example configuration:
+```env
 DEBUG=True
 SECRET_KEY=your-secret-key
 EMAIL_MODE=console
 DEFAULT_FROM_EMAIL=noreply@serenify.local
+```
 
-Note: Keep your .env file and credentials private. Never upload them to GitHub.
-6. Apply Database Migrations
+**Note:** Keep your `.env` file and credentials private. Never upload them to GitHub.
+
+### 6. Apply Database Migrations
+
+```bash
 python manage.py migrate
+```
 
+### 7. Create an Administrator Account
 
-7. Create an Administrator Account
+```bash
 python manage.py createsuperuser
+```
 
+### 8. Build Tailwind CSS
 
-Follow the instructions in the terminal to create your administrator account.
-8. Build Tailwind CSS
+```bash
 npm run build
+```
 
+### 9. Run the Development Server
 
-To automatically rebuild CSS while developing:
-npm run dev
-
-
-9. Run the Development Server
+```bash
 python manage.py runserver
-
+```
 
 Open your browser and visit:
 
 http://127.0.0.1:8000/
-
-Useful Django Commands
-Command	Description
-python manage.py runserver	Start the development server
-python manage.py migrate	Apply database migrations
-python manage.py makemigrations	Create new migrations
-python manage.py createsuperuser	Create an administrator account
-python manage.py test	Run project tests
-
-Tailwind CSS Commands
-Command	Description
-npm install	Install frontend dependencies
-npm run dev	Watch and rebuild CSS during development
-npm run build	Compile and minify CSS
-
-
-Main System Routes
-Route	Description
-/	Login page
-/signup/	Student registration
-/logout/	Logout
-/profile/	User profile
-/password-reset/	Password reset
-/student-home/	Student dashboard
-/check-in/	Daily check-in
-/check-in/start/	Start or retrieve check-in questions
-/check-in/submit/	Submit check-in answers
-/check-in/results/<id>/	View check-in results
-/monitoring/	Mental health monitoring
-/monitoring/<id>/	View saved check-in details
-/appointments/	Student appointments
-/appointments/slots/	Available appointment slots
-/resources/	Mental health resources
-/notifications/	Student notifications
-/admin-panel/	Administrator dashboard
-/admin-panel/users/	User management
-/admin-panel/appointments/	Appointment management
-/admin-panel/check-ins/	Check-in monitoring
-/admin-panel/results/	Results monitoring
-/admin-panel/follow-ups/	Counseling follow-ups
-
-
-GitHub and Collaboration
-GitHub is used to store, manage, and track changes to the Serenify source code.
-
-The team uses Git for version control and GitHub for repository management and collaboration.
-
-Important Git concepts used in the project:
-- Repository: The storage location of the project's source code.
-- Commit: A saved record of changes made to the project.
-- Branch: A separate development line used to work on features or updates.
-- Push: Upload local commits to the remote repository.
-- Pull: Download and integrate changes from the remote repository.
-- Merge: Combine changes from different branches.
-These tools help the team organize development work, track progress, and collaborate efficiently.
-
-Important Notes
-- Student check-in records are private to their respective owners.
-- Administrators and counselors have access based on their assigned permissions.
-- Counseling notes are restricted to authorized personnel.
-- Check-in scores are not medical diagnoses.
-- Students are encouraged to seek professional assistance when needed.
-- Configure production security settings before deploying the application.
-
-Contributors
-- Savannah De Mesa
-- John Mark De Villa
-- Franz Jowen Rances
-- Cielo Seco
-
-Serenify – Student Mental Health Check-In System
